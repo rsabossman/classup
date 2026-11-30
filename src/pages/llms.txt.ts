@@ -31,6 +31,7 @@ export const GET: APIRoute = ({ site: s }) => {
     `- [All guides](${abs('/articles/')})`,
     `- [Online MBA fees in India compared](${abs('/in/online-mba-fees/')}): every UGC-entitled online MBA, India fees side by side.`,
     `- [Government vs private online MBA fees](${abs('/in/online-mba-government-vs-private/')}): state government university online MBAs compared with large private online universities, with sources.`,
+    `- [Best affordable online MBA in India](${abs('/in/best-affordable-online-mba/')}): ranked low-cost UGC-entitled online MBAs with NAAC grades, fees, and picks by goal and budget.`,
     `- [Online MBA for working professionals](${abs('/articles/online-mba-for-working-professionals/')}): how to choose a UGC-entitled online MBA while keeping your job.`,
     `- [Is an Indian online MBA valid in the UAE?](${abs('/articles/indian-online-mba-valid-in-uae/')}): UAE recognition rules for online degrees (2023 MoE, 2025 MoHESR Resolution 34) and Gulf fees.`,
     '',

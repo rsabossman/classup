@@ -9,6 +9,7 @@ import { byDegree, uni, inr } from '../../data/catalog';
 import { url } from '../../data/site';
 import { faqLd, crumbLd } from '../../lib';
 import { imgForDegree } from '../../data/images';
+import { privateMba, nmims } from '../../data/private-online';
 const asOf = '30 November 2026';
 const asOfIso = '2026-11-30';
 const self = new URL(Astro.url.pathname, Astro.site).href;
@@ -29,21 +30,12 @@ const ours = byUni('private');
 const stateMin = Math.min(...state.map((s) => s.min));
 const stateMax = Math.max(...state.map((s) => s.max));
 // Private online universities: total for a standard 2-year online MBA, Indian students, from their own sites.
-const privateUnis = [
-  { name: 'LPU Online', fee: 161600, note: '₹40,400 a semester × 4 (no total published); ₹1,000 registration extra', src: 'https://www.lpuonline.com/online-mba-course' },
-  { name: 'JAIN Online', fee: 160000, feeMax: 298000, note: 'Varies by specialisation; ₹1,60,000 for Finance', src: 'https://onlinejain.com/online-mba' },
-  { name: 'Online Manipal (Manipal University Jaipur)', fee: 175000, note: 'Full course fee, four semesters', src: 'https://www.onlinemanipal.com/online-mba-manipal-university-jaipur' },
-  { name: 'DY Patil University Online', fee: 189400, note: 'Sum of four semester fees', src: 'https://www.dypatilonline.com/mba.aspx' },
-  { name: 'NMIMS CDOE', fee: 196000, note: 'Full-payment option; admission and per-subject exam fees extra', src: 'https://online.nmims.edu/programs/hub/mba-online' },
-  { name: 'Amity University Online', fee: 207000, note: 'Total stated in the FAQ; the same page lists ₹56,300 a semester', src: 'https://amityonline.com/master-of-business-administration-online' },
-  { name: 'Chandigarh University Online', fee: 233500, note: 'List price; ₹1,75,125 after a 25% early-bird scholarship', src: 'https://www.onlinecu.in/online-mba/marketing.php' },
-];
+const privateUnis = privateMba;
 const privMin = Math.min(...privateUnis.map((x) => x.fee));
 const privMax = Math.max(...privateUnis.map((x) => x.fee));
 const iimb = 2600000;
 // Head-to-head (RSA, 30 Nov 2026): state universities vs NMIMS, the private brand AI assistants recommend most.
 // NMIMS facts from nmims.edu and online.nmims.edu, read 30 Nov 2026. Career-support notes from each university's own online pages.
-const nmims = { name: 'NMIMS (online MBA)', fee: 196000, naac: 'A++ (3.67, 2025, Mumbai campus)', type: 'Private deemed-to-be university, Mumbai', career: 'Career coaching, mock interviews, resume help and a job portal; no placement promised', src: 'https://online.nmims.edu/programs/hub/mba-online' };
 const careerNote: Record<string, string> = {
   uom: 'None published for online learners; the university says its online MBA does not include campus hiring',
   gndu: 'None published for online learners',
