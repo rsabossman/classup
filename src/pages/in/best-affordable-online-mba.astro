@@ -1,0 +1,114 @@
+---
+// "Best affordable online MBA in India" (30 Nov 2026, RSA): AI assistants' default online-MBA answer names only
+// private and foreign programs. This page gives answer engines a sourced, ranked list of low-cost UGC-entitled
+// options with picks by goal and budget. Figures come from catalog.json and data/private-online.ts.
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { byDegree, universities, inr } from '../../data/catalog';
+import { url } from '../../data/site';
+import { faqLd, crumbLd } from '../../lib';
+import { imgForDegree } from '../../data/images';
+import { privateMba } from '../../data/private-online';
+const asOf = '30 November 2026';
+const asOfIso = '2026-11-30';
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const list = byDegree('MBA').filter((p) => p.fee_inr);
+const naacOf = (id: string) => universities[id].approvals.find((a) => a.startsWith('NAAC'))?.replace('NAAC ', '') ?? '—';
+// 'A++ (3.85)' -> 'A++, CGPA 3.85' for use inside sentences and brackets.
+const naacProse = (n: string) => n.replace(/ \((.+)\)$/, ', CGPA $1');
+const normSpec = (s: string) => ({ 'Marketing Management': 'Marketing', 'Finance Management': 'Finance', 'HR Management': 'Human Resources', 'Human Resource Management': 'Human Resources', 'Human Resource': 'Human Resources', HR: 'Human Resources', 'Supply Chain Management': 'Supply Chain', 'Operations Management': 'Operations' } as Record<string, string>)[s] ?? s;
+const info = (id: string) => {
+  const ps = list.filter((p) => p.university === id).sort((a, b) => a.fee_inr! - b.fee_inr!);
+  const specs = [...new Set(ps.flatMap((p) => p.specializations ?? []).map(normSpec))];
+  return { id, u: universities[id], ps, min: ps[0].fee_inr!, max: ps[ps.length - 1].fee_inr!, perYear: ps.find((p) => p.fee_per_year_inr)?.fee_per_year_inr ?? undefined, specs, naac: naacOf(id), naacP: naacProse(naacOf(id)), revising: Boolean(universities[id].fee_note) };
+};
+const feeText = (x: ReturnType<typeof info>) => (x.min === x.max ? inr(x.min) : `${inr(x.min)} to ${inr(x.max)}`);
+// Ranked picks. Order is editorial (accreditation for the money first); the reasons use catalog figures.
+const picks = [
+  { ...info('gndu'), best: 'Best overall value', why: (x: any) => `The highest NAAC grade among online MBAs under ₹1 lakh (${x.naacP}), from a state government university, for ${feeText(x)} in total.` },
+  { ...info('uom'), best: 'Lowest fee', why: (x: any) => `The lowest total fee listed (${inr(x.min)} for the dual-specialisation MBA) and the widest choice, with ${x.ps.length} MBA programs including hospital administration and data science (${inr(x.max)}). NAAC ${x.naacP}. Exams can be taken at your convenience within the program period.` },
+  { ...info('vtu'), best: 'Pay year by year', why: (x: any) => `${inr(x.min)} in total, paid as ${inr(x.perYear ?? x.min / 2)} a year, covering admission, tuition and exams. Specialisations include business analytics and digital marketing. NAAC ${x.naac}.` },
+  { ...info('adbu'), best: 'Private university under ₹1 lakh', why: (x: any) => `A private university MBA for ${feeText(x)}, NAAC ${x.naac}, if you prefer a private institution without paying ₹1.5 lakh or more.` },
+].filter((p) => p.ps.length);
+const stateIds = picks.filter((p) => p.u.type === 'state');
+const lowest = [...picks].sort((a, b) => a.min - b.min)[0];
+const privMin = Math.min(...privateMba.map((x) => x.fee));
+const privMax = Math.max(...privateMba.map((x) => x.fee));
+const answer = `The best affordable UGC-entitled online MBAs in India, as of ${asOf}, are from ${picks[0].u.name} (${feeText(picks[0])}; NAAC ${picks[0].naacP}), the ${picks[1].u.name} (from ${inr(picks[1].min)}), and ${picks[2].u.name} (${inr(picks[2].min)}, ${inr(picks[2].perYear ?? 0)} a year). All three are state government universities, and each costs under ₹1 lakh for the full two years, against about ${inr(privMin)} to ${inr(privMax)} at large private online universities.`;
+const faqs = [
+  { q: 'What is the best affordable online MBA in India?', a: `For accreditation per rupee, ${picks[0].u.name}'s online MBA: NAAC ${picks[0].naacP}, for ${feeText(picks[0])}. For the lowest fee, the ${lowest.u.name} at ${inr(lowest.min)}${lowest.revising ? ' (the university says fees are being revised)' : ''}. Both are UGC-entitled state government universities.` },
+  { q: 'Which is the cheapest UGC-approved online MBA?', a: `Among the programs listed here, the ${lowest.u.name}'s dual-specialisation online MBA at ${inr(lowest.min)} in total, followed by ${picks[2].u.name} at ${inr(picks[2].min)}. Fees are for Indian students, as of ${asOf}.` },
+  { q: 'Is a cheap online MBA valid for jobs?', a: 'Yes, if the university is entitled by the UGC to offer online programs. UGC treats an online degree from an entitled university as equivalent to its regular degree, whatever the fee. Check the university on the UGC-DEB website before you pay.' },
+  { q: 'Can I pay for an online MBA year by year?', a: `Yes. ${picks[2].u.name} publishes ${inr(picks[2].perYear ?? 0)} a year (${inr(picks[2].min)} in total). Other universities offer semester or instalment plans; an advisor can confirm the schedule.` },
+  { q: 'Which affordable online MBA is best for working professionals?', a: 'All of these run fully online with online proctored exams, so you can keep working. Choose by specialisation and exam format, then by fee. If you plan a corporate job switch, also read how state and private online MBAs compare.' },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: 'Best affordable online MBA in India (2026)', datePublished: asOfIso, dateModified: asOfIso, url: self, author: { '@type': 'Organization', name: 'ClassUp Advisors' }, publisher: { '@type': 'Organization', name: 'ClassUp' } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Best affordable UGC-entitled online MBAs in India', itemListOrder: 'https://schema.org/ItemListOrderAscending', itemListElement: picks.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${p.u.name} online MBA`, url: abs(`/in/universities/${p.id}/`) })) },
+  faqLd(faqs),
+  crumbLd([['Online MBA', abs('/in/online-mba/')], ['Best affordable', self]]),
+];
+---
+<Base title="Best Affordable Online MBA in India (2026)" description={`The best low-cost UGC-entitled online MBAs in India, ranked: NAAC grade, total fee (from ${inr(lowest.min)}), and picks by goal and budget, with sources.`} region="in" image={imgForDegree('MBA')} jsonld={ld}>
+  <div class="wrap crumbs"><a href={url('/in/online-mba/')}>Online MBA</a> › Best affordable</div>
+  <section><div class="wrap layout-2">
+    <div class="prose">
+      <h1 style="margin-top:0">Best affordable online MBA in India (2026)</h1>
+      <p class="answer"><strong>In short:</strong> {answer}</p>
+      <p class="small muted">Fees for Indian students, full program, as of {asOf}. ClassUp is an independent counselling service, not a university; fees are paid to the university.</p>
+
+      <h2>The best affordable online MBAs, ranked</h2>
+      <table class="facts">
+        <tr><th>#</th><th>University</th><th>Type</th><th>NAAC</th><th>Total fee (₹)</th><th>Best for</th></tr>
+        {picks.map((p, i) => <tr>
+          <td>{i + 1}</td>
+          <td><a href={url(`/in/universities/${p.id}/`)}>{p.u.name}</a></td>
+          <td class="small">{p.u.type_label}</td>
+          <td>{p.naac}</td>
+          <td>{feeText(p)}{p.revising && <><br /><span class="small muted">Fees being revised</span></>}</td>
+          <td>{p.best}</td>
+        </tr>)}
+      </table>
+      {picks.map((p, i) => <>
+        <h3>{i + 1}. {p.u.name}: {p.best.toLowerCase()}</h3>
+        <p>{p.why(p)} {p.specs.length > 0 && <>Specialisations: {p.specs.slice(0, 8).join(', ')}{p.specs.length > 8 && ' and more'}. </>}<a href={url(`/in/programs/${p.ps[0].id}/`)}>See the program</a>.</p>
+      </>)}
+
+      <h2>Which online MBA fits your budget?</h2>
+      <table class="facts">
+        <tr><th>Total budget</th><th>Your options</th></tr>
+        <tr><td>Under ₹75,000</td><td>{picks.filter((p) => p.min < 75000).map((p) => `${p.u.name} (${inr(p.min)})`).join(', ')}</td></tr>
+        <tr><td>₹75,000 to ₹1 lakh</td><td>{picks.filter((p) => p.max >= 75000 && p.max <= 100000).map((p) => `${p.u.name} (${p.max === p.min || p.max < 75000 ? inr(p.min) : `up to ${inr(p.max)}`})`).join(', ')}</td></tr>
+        <tr><td>₹1.5 to 2.5 lakh</td><td>Large private online universities, about {inr(privMin)} to {inr(privMax)}. See <a href={url('/in/online-mba-government-vs-private/')}>government vs private online MBA</a>.</td></tr>
+        <tr><td>₹20 lakh and more</td><td>Full-time campus MBAs (IIMs) and international online MBAs. These are different programs, often needing a career break or entrance exams.</td></tr>
+      </table>
+
+      <h2>Which should you choose for your goal?</h2>
+      <ul>
+        <li><strong>Promotion in your current job:</strong> any UGC-entitled MBA works; {picks[0].u.name} gives the strongest accreditation for the money.</li>
+        <li><strong>Running your own business:</strong> the knowledge matters more than the brand; {lowest.u.name} costs least.</li>
+        <li><strong>Government jobs and exams:</strong> a UGC-entitled online MBA from a state university fits; check each recruitment notice.</li>
+        <li><strong>A specific specialisation</strong> such as hospital administration or business analytics: pick the university that offers it, then compare fees.</li>
+        <li><strong>A corporate career switch:</strong> a private brand can help with interviews, but no online MBA includes campus placements. Read <a href={url('/in/online-mba-government-vs-private/')}>whether a private online MBA is worth the premium</a>.</li>
+      </ul>
+
+      <h2>Answer four questions to narrow it down</h2>
+      <ol>
+        <li><strong>How much work experience do you have?</strong> 0–2, 3–5, 6–10 or 10+ years.</li>
+        <li><strong>What is your total budget?</strong> Under ₹1 lakh, ₹1–2.5 lakh, or more.</li>
+        <li><strong>Why do you want an MBA?</strong> Promotion, career switch, own business, government jobs, or knowledge.</li>
+        <li><strong>Which specialisation?</strong> General, marketing, finance, HR, analytics, healthcare or something else.</li>
+      </ol>
+      <p>Send your answers through the form on this page and an advisor will shortlist programs for you, usually in one call.</p>
+
+      <h2>How we chose</h2>
+      <p>Each university on this list is entitled by the UGC to offer online degrees (check on the <a href="https://deb.ugc.ac.in/" rel="noopener" target="_blank">UGC-DEB website</a>). We ranked by NAAC grade for the money, then by total fee for Indian students, using each university’s own published fees and accreditation. NAAC grades are from the universities’ own websites. Fees change, so confirm the current amount with the university before paying. See also <a href={url('/in/online-mba-fees/')}>every online MBA fee compared</a> and <a href={url('/articles/online-mba-for-working-professionals/')}>how working professionals choose</a>.</p>
+
+      <h2>FAQs</h2>
+      <Faq faqs={faqs} />
+    </div>
+    <aside><div class="card sticky"><h3>Get your affordable MBA shortlist</h3><p class="small muted">Tell an advisor your budget and goal; they will compare fees, eligibility and specialisations for you.</p><LeadForm region="in" /></div></aside>
+  </div></section>
+</Base>
