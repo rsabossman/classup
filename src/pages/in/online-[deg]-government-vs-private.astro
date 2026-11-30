@@ -1,0 +1,126 @@
+---
+// Government vs private for MCA and BCA (30 Nov 2026, RSA). The MBA version is its own page
+// (online-mba-government-vs-private.astro) with an NMIMS head-to-head; NMIMS has no online MCA or BCA.
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { byDegree, uni, inr } from '../../data/catalog';
+import { url } from '../../data/site';
+import { faqLd, crumbLd } from '../../lib';
+import { imgForDegree } from '../../data/images';
+import { privateMca, privateBca, privateAsOf, type PrivateFee } from '../../data/private-online';
+export function getStaticPaths() {
+  return [
+    { params: { deg: 'mca' }, props: { degree: 'MCA', years: 2, full: 'Master of Computer Applications' } },
+    { params: { deg: 'bca' }, props: { degree: 'BCA', years: 3, full: 'Bachelor of Computer Applications' } },
+  ];
+}
+const { degree, years, full } = Astro.props as { degree: 'MCA' | 'BCA'; years: number; full: string };
+const priv: PrivateFee[] = degree === 'MCA' ? privateMca : privateBca;
+const asOf = privateAsOf;
+const asOfIso = '2026-11-30';
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const hub = `/in/online-${degree.toLowerCase()}/`;
+const list = byDegree(degree).filter((p) => p.fee_inr);
+const naacOf = (u: ReturnType<typeof uni>) => u.approvals.find((a) => a.startsWith('NAAC'))?.replace('NAAC ', '') ?? '—';
+const byUni = (type: 'state' | 'private') => {
+  const ids = [...new Set(list.filter((p) => uni(p).type === type).map((p) => p.university))];
+  return ids.map((id) => {
+    const ps = list.filter((p) => p.university === id).sort((a, b) => a.fee_inr! - b.fee_inr!);
+    const u = uni(ps[0]);
+    return { id, u, ps, min: ps[0].fee_inr!, max: ps[ps.length - 1].fee_inr!, perYear: ps.find((p) => p.fee_per_year_inr)?.fee_per_year_inr ?? undefined, revising: Boolean(u.fee_note) };
+  }).sort((a, b) => a.min - b.min);
+};
+const state = byUni('state');
+const ours = byUni('private');
+const stateMin = Math.min(...state.map((s) => s.min));
+const stateMax = Math.max(...state.map((s) => s.max));
+const privMin = Math.min(...priv.map((x) => x.fee));
+const privMax = Math.max(...priv.map((x) => x.fee));
+const cheapest = state[0];
+const savings = state.map((s) => ({ s, save: privMin - s.min })).filter((x) => x.save > 0);
+const grades = ['A++', 'A+', 'A', 'B++', 'B+', 'B'];
+const rank = (u: ReturnType<typeof uni>) => { const g = naacOf(u).split(' ')[0]; const i = grades.indexOf(g); return i < 0 ? 99 : i; };
+const naacTop = [...state].sort((a, b) => rank(a.u) - rank(b.u))[0];
+const answer = `An online ${degree} from a state government university costs ${inr(stateMin)} to ${inr(stateMax)} for the full ${years} years, against about ${inr(privMin)} to ${inr(privMax)} at large private online universities, as of ${asOf}. Both carry the same UGC recognition when the university is UGC-entitled, so the cheapest state university option (${cheapest.u.name}, ${inr(cheapest.min)}) saves you ${inr(privMin - cheapest.min)} or more.`;
+const goals = degree === 'MCA'
+  ? [
+      { goal: 'Moving into an IT or developer job', pick: 'Employers test skills, so a state university MCA plus a project portfolio does the job. A university brand matters less in technical interviews than what you can build.' },
+      { goal: 'Promotion or upskilling in your current IT role', pick: `Any UGC-entitled online MCA counts. ${cheapest.u.name} at ${inr(cheapest.min)} is the lowest-cost route listed here.` },
+      { goal: 'Government jobs and exams', pick: 'UGC treats online degrees from entitled universities as equal to regular degrees. A state university MCA fits; check each recruitment notice for the exact qualification.' },
+      { goal: 'A specific specialisation such as AI, data science or cyber security', pick: `Pick the university that offers it first. ${state.filter((s) => s.ps.length > 1).map((s) => s.u.name).join(' and ') || 'Some state universities'} offer specialised online MCAs at the same fee.` },
+    ]
+  : [
+      { goal: 'A first degree while working', pick: `The lowest fee keeps the 3-year commitment manageable. ${cheapest.u.name} costs ${inr(cheapest.min)} in total${cheapest.perYear ? ` (${inr(cheapest.perYear)} a year)` : ''}.` },
+      { goal: 'Going on to an MCA later', pick: 'Any UGC-entitled BCA meets the usual MCA eligibility; check the maths requirement of the MCA you want.' },
+      { goal: 'Government jobs and exams', pick: 'UGC treats online degrees from entitled universities as equal to regular degrees. A state university BCA fits; check each recruitment notice.' },
+      { goal: 'Data science or analytics from the start', pick: `${state.filter((s) => s.ps.some((p) => /data/i.test(p.name))).map((s) => s.u.name).join(', ') || 'Some state universities'} offer data-focused online BCAs.` },
+    ];
+const faqs = [
+  { q: `Is an online ${degree} from a government university cheaper than a private one?`, a: `Usually, yes. State government universities listed here charge ${inr(stateMin)} to ${inr(stateMax)} for the full online ${degree}; large private online universities publish about ${inr(privMin)} to ${inr(privMax)}, as of ${asOf}.` },
+  { q: `Is a government university online ${degree} valid for jobs?`, a: `Yes. What makes an online ${degree} valid is the university's UGC entitlement for online programs, not whether it is public or private. Check the university on the UGC-DEB website before you enrol.` },
+  { q: `Which is the cheapest UGC-entitled online ${degree}?`, a: `Among the programs listed here, ${cheapest.ps[0].name} from ${cheapest.u.name} at ${inr(cheapest.min)} in total${cheapest.perYear ? ` (${inr(cheapest.perYear)} a year)` : ''}.${cheapest.revising ? ' The university says its fees are being revised, so confirm before paying.' : ''}` },
+  { q: `Which government universities offer an online ${degree}?`, a: `${state.map((s) => s.u.name).join(', ')} are state government universities with UGC-entitled online ${degree}s listed on this site.` },
+  { q: `Does a private online ${degree} include placements?`, a: 'Some private online universities advertise career services such as resume help and job portals, but online programs generally do not include campus placements. Ask the university exactly what it provides before paying, and plan your job search around skills and projects either way.' },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: `Government vs private online ${degree} in India: what you save`, datePublished: asOfIso, dateModified: asOfIso, url: self, author: { '@type': 'Organization', name: 'ClassUp Advisors' }, publisher: { '@type': 'Organization', name: 'ClassUp' } },
+  faqLd(faqs),
+  crumbLd([[`Online ${degree}`, abs(hub)], ['Government vs private', self]]),
+];
+---
+<Base title={`Government vs Private Online ${degree} Fees in India`} description={`Online ${degree} fees at state government universities (${inr(stateMin)}–${inr(stateMax)}) compared with large private online universities (${inr(privMin)}–${inr(privMax)}), with sources.`} region="in" image={imgForDegree(degree)} jsonld={ld}>
+  <div class="wrap crumbs"><a href={url(hub)}>Online {degree}</a> › Government vs private</div>
+  <section><div class="wrap layout-2">
+    <div class="prose">
+      <h1 style="margin-top:0">Government vs private online {degree} in India: what you save</h1>
+      <p class="answer"><strong>In short:</strong> {answer}</p>
+      <p class="small muted">{full} ({years} years), fees for Indian students, as of {asOf}. ClassUp is an independent counselling service, not a university; fees are paid to the university.</p>
+
+      <h2>How much does an online {degree} cost at a government university?</h2>
+      <table class="facts">
+        <tr><th>State government university</th><th>Status</th><th>NAAC</th><th>Total fee (₹, full program)</th></tr>
+        {state.map((s) => <tr>
+          <td><a href={url(`/in/universities/${s.id}/`)}>{s.u.name}</a></td>
+          <td>{s.u.type_label}</td>
+          <td>{naacOf(s.u)}</td>
+          <td>{s.min === s.max ? inr(s.min) : `${inr(s.min)} to ${inr(s.max)}`}{s.perYear && <> ({inr(s.perYear)} a year)</>}{s.revising && <><br /><span class="small muted">The university says fees are being revised; confirm before paying.</span></>}</td>
+        </tr>)}
+      </table>
+      {ours.length > 0 && <p class="small muted">Also listed on this site: {ours.map((o, i) => <>{i > 0 && ', '}<a href={url(`/in/universities/${o.id}/`)}>{o.u.name}</a> ({o.u.type_label}, {inr(o.min)})</>)}.</p>}
+
+      <h2>How much do private online universities charge?</h2>
+      <table class="facts">
+        <tr><th>Private online university</th><th>Total fee (₹, {years}-year online {degree})</th><th>Notes</th></tr>
+        {priv.map((x) => <tr>
+          <td><a href={x.src} rel="noopener nofollow" target="_blank">{x.name}</a></td>
+          <td>{inr(x.fee)}{x.feeMax && <> to {inr(x.feeMax)}</>}</td>
+          <td class="small">{x.note}</td>
+        </tr>)}
+      </table>
+      <p class="small muted">Read from each university’s own website on {asOf}. NMIMS does not offer an online {degree}. Private universities change fees and offers often; check the linked page before paying.</p>
+
+      <h2>How much can you save?</h2>
+      <p>Against the lowest private fee listed ({inr(privMin)}), a state government university online {degree} saves you:</p>
+      <ul>{savings.map(({ s, save }) => <li><strong>{inr(save)}</strong> with {s.u.name} ({inr(s.min)}){s.revising && <span class="small muted"> (fees being revised)</span>}</li>)}</ul>
+      <p>Against the most expensive private option ({inr(privMax)}), the saving with {cheapest.u.name} is {inr(privMax - cheapest.min)}.</p>
+
+      <h2>Which should you choose for your goal?</h2>
+      <table class="facts">
+        <tr><th>Your goal</th><th>What fits</th></tr>
+        {goals.map((g) => <tr><td><strong>{g.goal}</strong></td><td>{g.pick}</td></tr>)}
+      </table>
+
+      <h2>Is a government university online {degree} as good as a private one?</h2>
+      <p>For recognition, yes: validity comes from the university’s UGC entitlement for online programs, not its price. Check any university on the <a href="https://deb.ugc.ac.in/" rel="noopener" target="_blank">UGC-DEB website</a>. {naacTop && <>Among the state universities here, {naacTop.u.name} has the highest NAAC grade: {naacOf(naacTop.u)}. </>}Compare specialisations, exam format and eligibility too.</p>
+
+      <h2>Compare the programs</h2>
+      <p>{state.map((s, i) => <>{i > 0 && (i === state.length - 1 ? ' and ' : ', ')}<a href={url(`/in/programs/${s.ps[0].id}/`)}>{s.ps[0].name} ({s.u.short})</a></>)}, or see all of them on the <a href={url(hub)}>online {degree} page</a>.</p>
+
+      <h2>FAQs</h2>
+      <Faq faqs={faqs} />
+    </div>
+    <aside><div class="card sticky"><h3>Want the lowest fee for your {degree}?</h3><p class="small muted">An advisor will compare fees, eligibility and specialisations for you.</p><LeadForm region="in" /></div></aside>
+  </div></section>
+</Base>
