@@ -33,7 +33,7 @@ In India, the UGC decides which universities may award degrees online, and NAAC 
 | University | UGC status | NAAC grade | Duration (years) | Total fee (US$, full program) |
 |---|---|---|---|---|
 | Assam Don Bosco University | UGC-DEB entitled | A | 2 | 2,520 |
-| University of Mysore | UGC-DEB entitled | A+ (3.47) | 2 | 5,407.50 dual specialisation; 6,307.50 single (fees under revision) |
+| University of Mysore | UGC-DEB entitled | A (3.47) | 2 | 5,407.50 dual specialisation; 6,307.50 single (fees under revision) |
 | Visvesvaraya Technological University (VTU) | UGC-DEB entitled | B++ | 2 | 7,777 |
 | Guru Nanak Dev University (GNDU) | UGC-DEB entitled | A++ (3.85) | 2 | 8,335 |
 
