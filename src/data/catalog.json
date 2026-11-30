@@ -4,6 +4,8 @@
   "uom": {
    "name": "University of Mysore",
    "short": "UoM",
+   "type": "state",
+   "type_label": "State university, Government of Karnataka",
    "city": "Mysuru, Karnataka",
    "est": 1916,
    "approvals": [
@@ -20,6 +22,8 @@
   "vtu": {
    "name": "Visvesvaraya Technological University",
    "short": "VTU",
+   "type": "state",
+   "type_label": "State university, Government of Karnataka",
    "city": "Belagavi, Karnataka",
    "est": 1998,
    "approvals": [
@@ -36,6 +40,8 @@
   "gndu": {
    "name": "Guru Nanak Dev University",
    "short": "GNDU",
+   "type": "state",
+   "type_label": "State university, Government of Punjab",
    "city": "Amritsar, Punjab",
    "est": 1969,
    "approvals": [
@@ -50,6 +56,8 @@
   "adbu": {
    "name": "Assam Don Bosco University",
    "short": "ADBU",
+   "type": "private",
+   "type_label": "Private university, Assam",
    "city": "Guwahati, Assam",
    "est": 2008,
    "approvals": [
