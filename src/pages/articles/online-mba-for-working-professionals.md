@@ -4,6 +4,7 @@ title: "Online MBA for working professionals: how to choose in 2027"
 seoTitle: "Online MBA for working professionals: 2027 guide"
 description: How to choose a UGC-entitled online MBA you can finish while keeping your job, with eligibility, exam format, weekly time and published fees compared.
 date: 2026-11-27
+updated: 2026-11-30
 faqs:
   - q: Can I do an online MBA while working full time?
     a: Yes. Online MBAs from UGC-entitled universities use recorded lectures, weekend live sessions and online proctored exams you take from home, so you keep your job. Plan for about 8 to 12 hours of study a week over two years.
@@ -12,12 +13,12 @@ faqs:
   - q: What is the eligibility for an online MBA for working professionals?
     a: A bachelor's degree from a recognised university. Some universities set a minimum mark; for example, Guru Nanak Dev University asks for 50% (45% for SC/ST). Work experience is not required by the universities listed here.
   - q: How much does an online MBA cost for working professionals?
-    a: Published total fees for Indian students start at ₹62,625 (University of Mysore, fees under revision) and ₹70,000 for VTU (₹35,000 a year), as of 27 November 2026. Other universities have not published fees; ask an advisor for the current amount.
+    a: Published total fees for Indian students range from ₹68,625 (University of Mysore dual specialisation, fees under revision) to ₹98,625, as of 30 November 2026. VTU charges ₹70,000 (₹35,000 a year), Guru Nanak Dev University ₹80,600 and Assam Don Bosco University ₹96,000.
   - q: Do I have to visit the campus for exams?
     a: No, for the programs listed here. Exams are online and remotely proctored. At VTU and Guru Nanak Dev University, 30% of marks come from internal assessment and 70% from the online end-term exam.
 ---
 
-**Yes, you can do an online MBA without leaving your job.** A two-year online MBA from a UGC-entitled university is equivalent to its regular MBA, needs about 8 to 12 hours a week, and has exams you take online from home. The published fees we can verify start at ₹62,625 for the full program.
+**Yes, you can do an online MBA without leaving your job.** A two-year online MBA from a UGC-entitled university is equivalent to its regular MBA, needs about 8 to 12 hours a week, and has exams you take online from home. Published fees for the full program run from ₹68,625 to ₹98,625.
 
 ClassUp is an independent counselling service, not a university. Fees are paid to the university.
 
@@ -32,14 +33,14 @@ Four things decide whether a program will work around your job:
 
 ## How do the online MBAs compare for working professionals?
 
-As of 27 November 2026, fees for Indian students.
+As of 30 November 2026, fees for Indian students.
 
 | University | Duration (years) | Eligibility | Exams | Total fee (₹) |
 |---|---|---|---|---|
-| University of Mysore | 2 | Any graduate | Remotely proctored online exams; assignments mandatory | 62,625 (dual specialisation; fees under revision) |
+| University of Mysore | 2 | Any graduate | Remotely proctored online exams; assignments mandatory | 68,625 (dual specialisation; single specialisations 98,625; fees under revision) |
 | Visvesvaraya Technological University (VTU) | 2 | Bachelor's degree from a recognised university | 30% internal, 70% online proctored end-term | 70,000 (35,000 a year) |
-| Guru Nanak Dev University (GNDU) | 2 | Any bachelor's with 50% (45% SC/ST) | 30% internal, 70% AI-proctored online end-term | Ask an advisor |
-| Assam Don Bosco University | 2 | Any graduate | Online proctored (live video + AI) | Ask an advisor |
+| Guru Nanak Dev University (GNDU) | 2 | Any bachelor's with 50% (45% SC/ST) | 30% internal, 70% AI-proctored online end-term | 80,600 |
+| Assam Don Bosco University | 2 | Any graduate | Online proctored (live video + AI) | 96,000 |
 
 Fees come from each university's published fee information. See the full table on [online MBA fees in India compared](../../in/online-mba-fees/).
 
