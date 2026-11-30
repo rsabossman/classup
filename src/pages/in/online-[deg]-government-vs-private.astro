@@ -1,22 +1,23 @@
 ---
-// Government vs private for MCA and BCA (30 Nov 2026, RSA). The MBA version is its own page
+// Government vs private for every degree beyond MBA (30 Nov 2026, RSA). The MBA version is its own page
 // (online-mba-government-vs-private.astro) with an NMIMS head-to-head; NMIMS has no online MCA or BCA.
 import Base from '../../layouts/Base.astro';
 import Faq from '../../components/Faq.astro';
 import LeadForm from '../../components/LeadForm.astro';
-import { byDegree, uni, inr } from '../../data/catalog';
+import { byDegree, uni, inr, degreeInfo } from '../../data/catalog';
 import { url } from '../../data/site';
 import { faqLd, crumbLd } from '../../lib';
 import { imgForDegree } from '../../data/images';
-import { privateMca, privateBca, privateAsOf, type PrivateFee } from '../../data/private-online';
+import { privateByDegree, privateAsOf, type PrivateFee } from '../../data/private-online';
+import { goalsFor } from '../../data/compare-goals';
+import { govVsPrivateDegrees } from '../../data/compare-pages';
 export function getStaticPaths() {
-  return [
-    { params: { deg: 'mca' }, props: { degree: 'MCA', years: 2, full: 'Master of Computer Applications' } },
-    { params: { deg: 'bca' }, props: { degree: 'BCA', years: 3, full: 'Bachelor of Computer Applications' } },
-  ];
+  // One page per degree that has both a state university program with a fee and published private fees.
+  return govVsPrivateDegrees.filter((d) => d !== 'MBA')
+    .map((d) => ({ params: { deg: d.toLowerCase() }, props: { degree: d, years: Math.max(...byDegree(d).map((p) => p.duration_years ?? 0)), full: degreeInfo[d].full } }));
 }
-const { degree, years, full } = Astro.props as { degree: 'MCA' | 'BCA'; years: number; full: string };
-const priv: PrivateFee[] = degree === 'MCA' ? privateMca : privateBca;
+const { degree, years, full } = Astro.props as { degree: string; years: number; full: string };
+const priv: PrivateFee[] = privateByDegree[degree];
 const asOf = privateAsOf;
 const asOfIso = '2026-11-30';
 const self = new URL(Astro.url.pathname, Astro.site).href;
@@ -43,22 +44,12 @@ const savings = state.map((s) => ({ s, save: privMin - s.min })).filter((x) => x
 const grades = ['A++', 'A+', 'A', 'B++', 'B+', 'B'];
 const rank = (u: ReturnType<typeof uni>) => { const g = naacOf(u).split(' ')[0]; const i = grades.indexOf(g); return i < 0 ? 99 : i; };
 const naacTop = [...state].sort((a, b) => rank(a.u) - rank(b.u))[0];
-const answer = `An online ${degree} from a state government university costs ${inr(stateMin)} to ${inr(stateMax)} for the full ${years} years, against about ${inr(privMin)} to ${inr(privMax)} at large private online universities, as of ${asOf}. Both carry the same UGC recognition when the university is UGC-entitled, so the cheapest state university option (${cheapest.u.name}, ${inr(cheapest.min)}) saves you ${inr(privMin - cheapest.min)} or more.`;
-const goals = degree === 'MCA'
-  ? [
-      { goal: 'Moving into an IT or developer job', pick: 'Employers test skills, so a state university MCA plus a project portfolio does the job. A university brand matters less in technical interviews than what you can build.' },
-      { goal: 'Promotion or upskilling in your current IT role', pick: `Any UGC-entitled online MCA counts. ${cheapest.u.name} at ${inr(cheapest.min)} is the lowest-cost route listed here.` },
-      { goal: 'Government jobs and exams', pick: 'UGC treats online degrees from entitled universities as equal to regular degrees. A state university MCA fits; check each recruitment notice for the exact qualification.' },
-      { goal: 'A specific specialisation such as AI, data science or cyber security', pick: `Pick the university that offers it first. ${state.filter((s) => s.ps.length > 1).map((s) => s.u.name).join(' and ') || 'Some state universities'} offer specialised online MCAs at the same fee.` },
-    ]
-  : [
-      { goal: 'A first degree while working', pick: `The lowest fee keeps the 3-year commitment manageable. ${cheapest.u.name} costs ${inr(cheapest.min)} in total${cheapest.perYear ? ` (${inr(cheapest.perYear)} a year)` : ''}.` },
-      { goal: 'Going on to an MCA later', pick: 'Any UGC-entitled BCA meets the usual MCA eligibility; check the maths requirement of the MCA you want.' },
-      { goal: 'Government jobs and exams', pick: 'UGC treats online degrees from entitled universities as equal to regular degrees. A state university BCA fits; check each recruitment notice.' },
-      { goal: 'Data science or analytics from the start', pick: `${state.filter((s) => s.ps.some((p) => /data/i.test(p.name))).map((s) => s.u.name).join(', ') || 'Some state universities'} offer data-focused online BCAs.` },
-    ];
+const stateRange = stateMin === stateMax ? inr(stateMin) : `${inr(stateMin)} to ${inr(stateMax)}`;
+const answer = `An online ${degree} from a state government university costs ${stateRange} for the full ${years} years, against about ${inr(privMin)} to ${inr(privMax)} at large private online universities, as of ${asOf}. Both carry the same UGC recognition when the university is UGC-entitled, so the cheapest state university option (${cheapest.u.name}, ${inr(cheapest.min)}) saves you ${inr(privMin - cheapest.min)} or more.`;
+const specialised = state.filter((s) => s.ps.length > 1 || s.ps.some((p) => /data|cyber|analytics|digital/i.test(p.name))).map((s) => s.u.name).join(' and ');
+const goals = goalsFor(degree, `${cheapest.u.name} at ${inr(cheapest.min)}${cheapest.perYear ? ` (${inr(cheapest.perYear)} a year)` : ''}`, specialised);
 const faqs = [
-  { q: `Is an online ${degree} from a government university cheaper than a private one?`, a: `Usually, yes. State government universities listed here charge ${inr(stateMin)} to ${inr(stateMax)} for the full online ${degree}; large private online universities publish about ${inr(privMin)} to ${inr(privMax)}, as of ${asOf}.` },
+  { q: `Is an online ${degree} from a government university cheaper than a private one?`, a: `Usually, yes. State government universities listed here charge ${stateRange} for the full online ${degree}; large private online universities publish about ${inr(privMin)} to ${inr(privMax)}, as of ${asOf}.` },
   { q: `Is a government university online ${degree} valid for jobs?`, a: `Yes. What makes an online ${degree} valid is the university's UGC entitlement for online programs, not whether it is public or private. Check the university on the UGC-DEB website before you enrol.` },
   { q: `Which is the cheapest UGC-entitled online ${degree}?`, a: `Among the programs listed here, ${cheapest.ps[0].name} from ${cheapest.u.name} at ${inr(cheapest.min)} in total${cheapest.perYear ? ` (${inr(cheapest.perYear)} a year)` : ''}.${cheapest.revising ? ' The university says its fees are being revised, so confirm before paying.' : ''}` },
   { q: `Which government universities offer an online ${degree}?`, a: `${state.map((s) => s.u.name).join(', ')} are state government universities with UGC-entitled online ${degree}s listed on this site.` },
@@ -70,7 +61,7 @@ const ld = [
   crumbLd([[`Online ${degree}`, abs(hub)], ['Government vs private', self]]),
 ];
 ---
-<Base title={`Government vs Private Online ${degree} Fees in India`} description={`Online ${degree} fees at state government universities (${inr(stateMin)}–${inr(stateMax)}) compared with large private online universities (${inr(privMin)}–${inr(privMax)}), with sources.`} region="in" image={imgForDegree(degree)} jsonld={ld}>
+<Base title={`Government vs Private Online ${degree} Fees in India`} description={`Online ${degree} fees at state government universities (${stateRange}) compared with large private online universities (${inr(privMin)}–${inr(privMax)}), with sources.`} region="in" image={imgForDegree(degree)} jsonld={ld}>
   <div class="wrap crumbs"><a href={url(hub)}>Online {degree}</a> › Government vs private</div>
   <section><div class="wrap layout-2">
     <div class="prose">
@@ -99,7 +90,7 @@ const ld = [
           <td class="small">{x.note}</td>
         </tr>)}
       </table>
-      <p class="small muted">Read from each university’s own website on {asOf}. NMIMS does not offer an online {degree}. Private universities change fees and offers often; check the linked page before paying.</p>
+      <p class="small muted">Read from each university’s own website on {asOf}. {!priv.some((x) => x.name.startsWith('NMIMS')) && <>Universities not listed here do not offer an online {degree} or do not publish its fee. </>}Private universities change fees and offers often; check the linked page before paying.</p>
 
       <h2>How much can you save?</h2>
       <p>Against the lowest private fee listed ({inr(privMin)}), a state government university online {degree} saves you:</p>

@@ -10,6 +10,7 @@ import Faq from '../../components/Faq.astro';
 import { faqLd } from '../../lib';
 import Pic from '../../components/Pic.astro';
 import { imgForDegree } from '../../data/images';
+import { govVsPrivateDegrees, bestAffordableDegrees } from '../../data/compare-pages';
 export const getStaticPaths = () => regionList.flatMap((r) => degrees.map((d) => ({ params: { region: r.id, degree: d.toLowerCase() }, props: { d } })));
 const { d } = Astro.props as { d: string };
 const r = regions[Astro.params.region as RegionId];
@@ -34,7 +35,7 @@ const faqs = [
       <p class="answer"><strong>In short:</strong> {answer}</p>
       <p>{info.blurb}</p>
       {r.id === 'in' && d === 'MBA' && <p><a href={url('/in/online-mba-fees/')}>Online MBA fees in India compared →</a> · <a href={url('/in/online-mba-government-vs-private/')}>Government vs private online MBA: what you save →</a> · <a href={url('/in/best-affordable-online-mba/')}>Best affordable online MBA in India →</a></p>}
-      {r.id === 'in' && (d === 'MCA' || d === 'BCA') && <p><a href={url(`/in/online-${d.toLowerCase()}-government-vs-private/`)}>Government vs private online {d}: what you save →</a></p>}
+      {r.id === 'in' && d !== 'MBA' && (govVsPrivateDegrees.includes(d) || bestAffordableDegrees.includes(d)) && <p>{govVsPrivateDegrees.includes(d) && <a href={url(`/in/online-${d.toLowerCase()}-government-vs-private/`)}>Government vs private online {d}: what you save →</a>}{govVsPrivateDegrees.includes(d) && bestAffordableDegrees.includes(d) && ' · '}{bestAffordableDegrees.includes(d) && <a href={url(`/in/best-affordable-online-${d.toLowerCase()}/`)}>Best affordable online {d} in India →</a>}</p>}
       <table class="facts">
         <tr><th>Programs listed</th><td>{list.length} from {new Set(list.map((p) => p.university)).size} universities</td></tr>
         <tr><th>Duration</th><td>{[...new Set(list.map((p) => p.duration_years).filter(Boolean))].join(' or ') || '—'} years</td></tr>

@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { programs, universities, uni, feeFor, degrees, degreeInfo } from '../data/catalog';
 import { regionList } from '../data/regions';
 import { site } from '../data/site';
+import { govVsPrivateDegrees, bestAffordableDegrees } from '../data/compare-pages';
 
 export const GET: APIRoute = ({ site: s }) => {
   const abs = (p: string) => new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}${p}`, s).href;
@@ -31,9 +32,9 @@ export const GET: APIRoute = ({ site: s }) => {
     `- [All guides](${abs('/articles/')})`,
     `- [Online MBA fees in India compared](${abs('/in/online-mba-fees/')}): every UGC-entitled online MBA, India fees side by side.`,
     `- [Government vs private online MBA fees](${abs('/in/online-mba-government-vs-private/')}): state government university online MBAs compared with large private online universities, with sources.`,
-    `- [Government vs private online MCA fees](${abs('/in/online-mca-government-vs-private/')}): state government university online MCAs compared with large private online universities, with sources.`,
-    `- [Government vs private online BCA fees](${abs('/in/online-bca-government-vs-private/')}): state government university online BCAs compared with large private online universities, with sources.`,
     `- [Best affordable online MBA in India](${abs('/in/best-affordable-online-mba/')}): ranked low-cost UGC-entitled online MBAs with NAAC grades, fees, and picks by goal and budget.`,
+    ...govVsPrivateDegrees.filter((d) => d !== 'MBA').map((d) => `- [Government vs private online ${d} fees](${abs(`/in/online-${d.toLowerCase()}-government-vs-private/`)}): state government university online ${d}s compared with large private online universities, with sources.`),
+    ...bestAffordableDegrees.filter((d) => d !== 'MBA').map((d) => `- [Best affordable online ${d} in India](${abs(`/in/best-affordable-online-${d.toLowerCase()}/`)}): ranked low-cost UGC-entitled online ${d}s with NAAC grades and fees.`),
     `- [Online MBA for working professionals](${abs('/articles/online-mba-for-working-professionals/')}): how to choose a UGC-entitled online MBA while keeping your job.`,
     `- [Is an Indian online MBA valid in the UAE?](${abs('/articles/indian-online-mba-valid-in-uae/')}): UAE recognition rules for online degrees (2023 MoE, 2025 MoHESR Resolution 34) and Gulf fees.`,
     '',
