@@ -41,10 +41,31 @@ const privateUnis = [
 const privMin = Math.min(...privateUnis.map((x) => x.fee));
 const privMax = Math.max(...privateUnis.map((x) => x.fee));
 const iimb = 2600000;
+// Head-to-head (RSA, 30 Nov 2026): state universities vs NMIMS, the private brand AI assistants recommend most.
+// NMIMS facts from nmims.edu and online.nmims.edu, read 30 Nov 2026. Career-support notes from each university's own online pages.
+const nmims = { name: 'NMIMS (online MBA)', fee: 196000, naac: 'A++ (3.67, 2025, Mumbai campus)', type: 'Private deemed-to-be university, Mumbai', career: 'Career coaching, mock interviews, resume help and a job portal; no placement promised', src: 'https://online.nmims.edu/programs/hub/mba-online' };
+const careerNote: Record<string, string> = {
+  uom: 'None published for online learners; the university says its online MBA does not include campus hiring',
+  gndu: 'None published for online learners',
+  vtu: 'None published on the pages we could check',
+};
+const naacOf = (s: (typeof state)[number]) => s.u.approvals.find((a) => a.startsWith('NAAC'))?.replace('NAAC ', '') ?? '—';
+const premium = state.map((s) => ({ s, save: nmims.fee - s.min })).sort((a, b) => b.save - a.save);
+const cheapestState = state[0];
+const topNaac = state.find((s) => s.id === 'gndu') ?? state[0];
+const goals = [
+  { goal: 'Switching into a corporate job', pick: `A private brand such as NMIMS can help with recruiters if the extra ${inr(Math.floor(premium[premium.length - 1].save / 1000) * 1000)}+ is affordable. No online MBA, private or government, comes with campus placements, so plan your own job search either way.` },
+  { goal: 'Promotion in your current job', pick: `Your employer mainly needs a UGC-entitled MBA. ${topNaac.u.name}, NAAC ${naacOf(topNaac)}, or ${cheapestState.u.name} give you that at the lowest cost.` },
+  { goal: 'Running your own business', pick: `You need the knowledge, not the brand. ${cheapestState.u.name} at ${inr(cheapestState.min)} is the lowest-cost route listed here.` },
+  { goal: 'Government jobs and exams', pick: `UGC treats online degrees from entitled universities as equal to regular degrees, and state universities are well known to public recruiters. ${topNaac.u.name} or ${cheapestState.u.name} fit; check the specific recruitment notice before you apply.` },
+  { goal: 'Best value for money', pick: `${cheapestState.u.name} has the lowest fee here (${inr(cheapestState.min)}). ${topNaac.u.name} has the highest NAAC grade, ${naacOf(topNaac)}, for ${inr(topNaac.min)}.` },
+];
 const lakh = (n: number) => `₹${(n / 100000).toLocaleString('en-IN', { maximumFractionDigits: 1 })} lakh`;
 const saving = privMin - stateMin;
 const answer = `Online MBAs from state government universities cost ${inr(stateMin)} to ${inr(stateMax)} for the full program, against about ${lakh(privMin)} to ${lakh(privMax)} at large private online universities, as of ${asOf}. The degree carries the same UGC recognition either way, so a state university saves you at least ${inr(Math.floor(saving / 10000) * 10000)}.`;
 const faqs = [
+  { q: 'Is the NMIMS online MBA worth the extra fee over a government university?', a: `It depends on your goal. NMIMS lists ${inr(nmims.fee)} for its online MBA (full payment, admission and exam fees extra), which is ${inr(premium[premium.length - 1].save)} to ${inr(premium[0].save)} more than the state government universities here. You pay for a stronger corporate brand and career coaching, not placements or a different degree status: both are UGC-entitled online MBAs.` },
+  { q: 'Which online MBA is best for government jobs in India?', a: `Any online MBA from a UGC-entitled university is treated as equivalent to a regular MBA. State government universities such as ${state.map((s) => s.u.short).join(', ')} are a low-cost fit for public-sector goals. Always check the recruitment notice for the exact qualification it asks for.` },
   { q: 'Is an online MBA from a government university cheaper than a private one?', a: `Usually, yes. The state government universities listed here charge ${inr(stateMin)} to ${inr(stateMax)} for a two-year online MBA. Large private online universities publish about ${lakh(privMin)} to ${lakh(privMax)}, as of ${asOf}.` },
   { q: 'Is a government university online MBA less valuable than a private one?', a: 'No. Every university listed here is entitled by the UGC to offer online degrees, and an online degree from a UGC-entitled university is treated as equivalent to its regular degree. Compare accreditation (NAAC grade), exam format and specialisations rather than price alone.' },
   { q: 'Which government universities offer an online MBA?', a: `${state.map((s) => s.u.name).join(', ')} are state government universities that offer UGC-entitled online MBAs listed on this site.` },
@@ -87,6 +108,37 @@ const articleLd = { '@context': 'https://schema.org', '@type': 'Article', headli
       <h2>How much can you save?</h2>
       <p>The lowest state university fee here is {inr(stateMin)}. The lowest private fee listed is {inr(privMin)}, and several private programs cost close to ₹2 lakh. Choosing a state university online MBA saves {inr(Math.floor(saving / 10000) * 10000)} to {inr(Math.floor((privMax - stateMin) / 10000) * 10000)} over two years, before any private-university scholarship.</p>
       <p>For a sense of scale, IIM Bangalore lists <a href="https://www.iimb.ac.in/programmes/pgp/financial-aid-scholarships" rel="noopener nofollow" target="_blank">{inr(iimb)}</a> for its two-year on-campus MBA (PGP 2025–27, including hostel). That is a different program, with campus life and placements, and you stop working to attend.</p>
+
+      <h2>Government universities vs NMIMS: head to head</h2>
+      <div style="overflow-x:auto"><table class="facts">
+        <tr><th></th>{state.map((s) => <th>{s.u.short}</th>)}<th>NMIMS</th></tr>
+        <tr><th>Type</th>{state.map((s) => <td>{s.u.type_label}</td>)}<td>{nmims.type}</td></tr>
+        <tr><th>NAAC grade</th>{state.map((s) => <td>{naacOf(s)}</td>)}<td>{nmims.naac}</td></tr>
+        <tr><th>Online MBA fee (₹, India)</th>{state.map((s) => <td>{s.min === s.max ? inr(s.min) : `${inr(s.min)} to ${inr(s.max)}`}</td>)}<td>{inr(nmims.fee)}, admission and exam fees extra</td></tr>
+        <tr><th>Degree validity</th>{state.map(() => <td>UGC-entitled online MBA</td>)}<td>UGC-entitled online MBA</td></tr>
+        <tr><th>Career support for online learners</th>{state.map((s) => <td class="small">{careerNote[s.id] ?? '—'}</td>)}<td class="small">{nmims.career}</td></tr>
+        <tr><th>Exams</th>{state.map((s) => <td class="small">{s.u.exams}</td>)}<td class="small">Exam fee charged per subject</td></tr>
+      </table></div>
+      <p class="small muted">From each university’s own website, {asOf}. NMIMS: <a href="https://www.nmims.edu/" rel="noopener nofollow" target="_blank">nmims.edu</a> and its <a href={nmims.src} rel="noopener nofollow" target="_blank">online MBA page</a>. Check UGC entitlement for your admission session on the <a href="https://deb.ugc.ac.in/" rel="noopener" target="_blank">UGC-DEB website</a>.</p>
+
+      <h2>Which should you choose for your goal?</h2>
+      <table class="facts">
+        <tr><th>Your goal</th><th>What fits</th></tr>
+        {goals.map((g) => <tr><td><strong>{g.goal}</strong></td><td>{g.pick}</td></tr>)}
+      </table>
+
+      <h2>Is a private online MBA like NMIMS worth the premium?</h2>
+      <p>On fees alone, choosing a state government university over NMIMS saves you:</p>
+      <ul>{premium.map(({ s, save }) => <li><strong>{inr(save)}</strong> with {s.u.name} ({inr(s.min)} vs {inr(nmims.fee)}){s.revising && <span class="small muted"> (fees being revised)</span>}</li>)}</ul>
+      <p>What the extra money buys is a business-school brand that corporate recruiters know well, plus structured career coaching. What it does not buy: a different degree status (both are UGC-entitled online MBAs) or campus placements. An online MBA, from NMIMS or anyone else, is not the same as a full-time campus MBA, where companies recruit on campus. If you are staying with your employer, growing your own business or aiming at government roles, the state university saves the money. If you want to move into a corporate role and the brand will help you get interviews, the premium can be worth it.</p>
+
+      <h2>Not sure yet? Three questions decide it</h2>
+      <ol>
+        <li><strong>How much work experience do you have?</strong> With under 3 years, any UGC-entitled MBA builds the base; with 6+ years, your experience counts more with employers than the university’s brand.</li>
+        <li><strong>What is your total budget?</strong> Under ₹1 lakh means a state government university. ₹1.5 to 2.5 lakh opens private online universities.</li>
+        <li><strong>Why do you want the MBA?</strong> Promotion, business or government jobs favour value; a corporate career switch is where a private brand helps most.</li>
+      </ol>
+      <p>An advisor can go through these with you and shortlist programs in one call. Use the form on this page.</p>
 
       <h2>Is a government university online MBA as good as a private one?</h2>
       <p>For recognition, yes. What makes an online MBA valid is the university’s UGC entitlement for online programs, not its price or whether it is public or private. Check any university on the <a href="https://deb.ugc.ac.in/" rel="noopener" target="_blank">UGC-DEB website</a>. Where programs differ is in specialisations, exam format, live-class schedule and student support, so compare those too. See <a href={url('/in/online-mba-fees/')}>every online MBA fee compared</a> and <a href={url('/articles/online-mba-for-working-professionals/')}>how working professionals choose</a>.</p>
