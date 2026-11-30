@@ -4,6 +4,8 @@ export interface University {
   id: string; name: string; short: string; city: string; est: number;
   approvals: string[]; exams: string; source: string; fee_note?: string; intakes?: string;
   scholarships?: Record<string, number>; other_fees?: string;
+  /** state = state government university; private = private university. */
+  type?: 'state' | 'private'; type_label?: string;
 }
 export type FeeRegion = 'in' | 'saarc' | 'nri' | 'me' | 'sea' | 'africa' | 'intl';
 export interface Program {
