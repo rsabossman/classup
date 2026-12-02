@@ -1,0 +1,102 @@
+---
+// Fees pages for degrees beyond MBA (content calendar: MCA 2 Dec 2026; add BCA, BBA on their dates).
+// Every figure comes from src/data/catalog.json; programs without a published fee say "Ask an advisor".
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { byDegree, uni, inr, degreeInfo } from '../../data/catalog';
+import { url } from '../../data/site';
+import { faqLd, crumbLd } from '../../lib';
+import { imgForDegree } from '../../data/images';
+import { bestAffordableDegrees, feePageDegrees } from '../../data/compare-pages';
+import { privateByDegree, privateAsOf } from '../../data/private-online';
+export function getStaticPaths() {
+  return Object.entries(feePageDegrees).map(([d, iso]) => ({ params: { deg: d.toLowerCase() }, props: { degree: d, asOfIso: iso } }));
+}
+const { degree, asOfIso } = Astro.props as { degree: string; asOfIso: string };
+const asOf = new Date(asOfIso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const full = degreeInfo[degree].full;
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const hub = `/in/online-${degree.toLowerCase()}/`;
+const list = byDegree(degree);
+const years = Math.max(...list.map((p) => p.duration_years ?? 0));
+const priced = list.filter((p) => p.fee_inr).sort((a, b) => a.fee_inr! - b.fee_inr!);
+const unpriced = list.filter((p) => !p.fee_inr);
+const cheapest = priced[0];
+const runnerUp = priced.find((p) => p.university !== cheapest?.university);
+const revising = (p: (typeof list)[number]) => Boolean(uni(p).fee_note);
+const naacOf = (p: (typeof list)[number]) => uni(p).approvals.find((a) => a.startsWith('NAAC'))?.replace('NAAC ', '') ?? '—';
+// One row per university and fee, so same-priced specialisations don't swamp the table.
+type P = (typeof list)[number];
+type Row = { uniId: string; programs: P[]; fee?: number; perYear?: number };
+const rows: Row[] = [];
+for (const p of [...priced, ...unpriced]) {
+  let row = rows.find((x) => x.uniId === p.university && (x.fee ?? 0) === (p.fee_inr ?? 0));
+  if (!row) { row = { uniId: p.university, programs: [], fee: p.fee_inr ?? undefined, perYear: p.fee_per_year_inr ?? undefined }; rows.push(row); }
+  row.programs.push(p);
+}
+const specs = [...new Set(list.flatMap((p) => p.specializations ?? []))];
+const priv = privateByDegree[degree] ?? [];
+const privMin = priv.length ? Math.min(...priv.map((x) => x.fee)) : 0;
+const privMax = priv.length ? Math.max(...priv.map((x) => x.fee)) : 0;
+const uniform = [...new Set(list.map((p) => p.university))].every((id) => new Set(priced.filter((p) => p.university === id).map((p) => p.fee_inr)).size <= 1);
+const sources = [...new Set(priced.map((p) => p.fee_source).filter(Boolean))];
+const answer = cheapest
+  ? `Online ${degree} fees in India range from ${inr(cheapest.fee_inr!)} to ${inr(priced[priced.length - 1].fee_inr!)} for the full ${years}-year program at the UGC-entitled universities listed here, as of ${asOf}. The lowest is the ${cheapest.name.replace(/^Online /, 'online ')} from ${uni(cheapest).name} (${inr(cheapest.fee_inr!)}${cheapest.fee_per_year_inr ? `, or ${inr(cheapest.fee_per_year_inr)} a year` : ''})${runnerUp ? `, followed by ${uni(runnerUp).name} at ${inr(runnerUp.fee_inr!)}` : ''}.`
+  : `No university in our list has published an online ${degree} fee yet. Ask an advisor for current fees.`;
+const faqs = [
+  { q: `How much does an online ${degree} cost in India?`, a: `Published total fees for the UGC-entitled online ${degree}s listed here range from ${inr(priced[0].fee_inr!)} to ${inr(priced[priced.length - 1].fee_inr!)} for the full ${years} years, as of ${asOf}.${priv.length ? ` Large private online universities publish about ${inr(privMin)} to ${inr(privMax)}.` : ''}` },
+  { q: `Which is the cheapest UGC-entitled online ${degree}?`, a: `${cheapest.name} from ${uni(cheapest).name}, at ${inr(cheapest.fee_inr!)} in total${cheapest.fee_per_year_inr ? ` (${inr(cheapest.fee_per_year_inr)} a year)` : ''}.${cheapest.fee_source && /includes/i.test(cheapest.fee_source) ? ' The university says the fee includes admission, tuition and exam fees.' : ''}` },
+  ...(uniform ? [{ q: `Do specialisations change the online ${degree} fee?`, a: `Not at the universities listed here: each university charges the same fee across its online ${degree} specialisations (${specs.slice(0, 6).join(', ')} and more), so choose the specialisation first, then compare fees.` }] : []),
+  { q: `Is a cheaper online ${degree} less valid?`, a: `No. Validity depends on the university being entitled by the UGC to run online programs, not on the fee. Check the university on the UGC-DEB website before you enrol.` },
+  { q: `Do these fees apply to students outside India?`, a: `No. These are fees for Indian students. Universities set separate fees, mostly in US dollars, for students abroad and for Indian nationals living abroad. Each program page shows the fee for your region.` },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: `Online ${degree} fees in India compared (${asOfIso.slice(0, 4)})`, datePublished: asOfIso, dateModified: asOfIso, url: self, author: { '@type': 'Organization', name: 'ClassUp Advisors' }, publisher: { '@type': 'Organization', name: 'ClassUp' } },
+  faqLd(faqs),
+  crumbLd([[`Online ${degree}`, abs(hub)], ['Fees compared', self]]),
+];
+---
+<Base title={`Online ${degree} Fees in India Compared (2026)`} description={`Online ${degree} fees in India for every UGC-entitled program listed: from ${inr(priced[0].fee_inr!)} for the full program, cost per year, NAAC grade and what's included.`} region="in" image={imgForDegree(degree)} jsonld={ld}>
+  <div class="wrap crumbs"><a href={url(hub)}>Online {degree}</a> › Fees compared</div>
+  <section><div class="wrap layout-2">
+    <div class="prose">
+      <h1 style="margin-top:0">Online {degree} fees in India compared</h1>
+      <p class="answer"><strong>In short:</strong> {answer}</p>
+      <p class="small muted">{full} ({years} years), fees for Indian students, full-payment totals, as of {asOf}. ClassUp is an independent counselling service, not a university; fees are paid to the university.</p>
+
+      <h2>How much does an online {degree} cost in India?</h2>
+      <table class="facts">
+        <tr><th>University</th><th>Program</th><th>NAAC</th><th>Total fee (₹, full program)</th><th>Per year (₹)</th></tr>
+        {rows.map((x) => <tr>
+          <td><a href={url(`/in/universities/${x.uniId}/`)}>{uni(x.programs[0]).name}</a><br /><span class="small muted">{uni(x.programs[0]).type_label}</span></td>
+          <td>{x.programs.length === 1 ? <a href={url(`/in/programs/${x.programs[0].id}/`)}>{x.programs[0].name}</a> : <>{x.programs.map((p, i) => <>{i > 0 && ', '}<a href={url(`/in/programs/${p.id}/`)}>{p.name.replace(/^Online /, '')}</a></>)}</>}</td>
+          <td>{naacOf(x.programs[0])}</td>
+          <td>{x.fee ? inr(x.fee) : 'Ask an advisor'}{x.fee && revising(x.programs[0]) && <><br /><span class="small muted">The university says fees are being revised; confirm before paying.</span></>}</td>
+          <td>{x.perYear ? inr(x.perYear) : '—'}</td>
+        </tr>)}
+      </table>
+      {sources.length > 0 && <p class="small muted">Sources: {sources.join('; ')}. Universities can change fees; confirm the current amount before paying.</p>}
+
+      <h2>Which is the cheapest UGC-entitled online {degree}?</h2>
+      <p>{cheapest.name} from {uni(cheapest).name}, at {inr(cheapest.fee_inr!)} in total{cheapest.fee_per_year_inr && <> ({inr(cheapest.fee_per_year_inr)} a year)</>}. {runnerUp && <>{uni(runnerUp).name} follows at {inr(runnerUp.fee_inr!)}{revising(runnerUp) && ', though it says fees are being revised'}. </>}Specialisations at the same university cost the same, so pick the specialisation you need first.</p>
+
+      {priv.length > 0 && <>
+        <h2>How do private online {degree} fees compare?</h2>
+        <p>Large private online universities publish about {inr(privMin)} to {inr(privMax)} for an online {degree} ({privateAsOf}). See <a href={url(`/in/online-${degree.toLowerCase()}-government-vs-private/`)}>government vs private online {degree}</a> for each fee and its source{bestAffordableDegrees.includes(degree) && <>, or the <a href={url(`/in/best-affordable-online-${degree.toLowerCase()}/`)}>best affordable online {degree}s ranked</a></>}.</p>
+      </>}
+
+      <h2>Who can apply for an online {degree}?</h2>
+      <p>Eligibility differs by university, so check it before comparing fees:</p>
+      <ul>{[...new Set(list.map((p) => p.university))].map((id) => { const p = list.find((q) => q.university === id)!; return <li><strong>{uni(p).short}:</strong> {p.eligibility_india}</li>; })}</ul>
+
+      <h2>Does a lower fee mean a weaker degree?</h2>
+      <p>No. What makes an online {degree} valid is the university’s UGC entitlement for online programs, not the price. Check the university on the <a href="https://deb.ugc.ac.in/" rel="noopener" target="_blank">UGC-DEB website</a> before you enrol, and see <a href={url('/articles/check-if-online-degree-is-ugc-valid/')}>how to check whether an online degree is UGC-valid</a>.</p>
+
+      <h2>FAQs</h2>
+      <Faq faqs={faqs} />
+    </div>
+    <aside><div class="card sticky"><h3>Want the exact fee for your {degree}?</h3><p class="small muted">An advisor will confirm current fees, payment options and eligibility.</p><LeadForm region="in" /></div></aside>
+  </div></section>
+</Base>
