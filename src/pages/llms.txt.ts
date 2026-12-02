@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { programs, universities, uni, feeFor, degrees, degreeInfo } from '../data/catalog';
 import { regionList } from '../data/regions';
 import { site } from '../data/site';
-import { govVsPrivateDegrees, bestAffordableDegrees } from '../data/compare-pages';
+import { govVsPrivateDegrees, bestAffordableDegrees, feePageDegrees } from '../data/compare-pages';
 
 export const GET: APIRoute = ({ site: s }) => {
   const abs = (p: string) => new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}${p}`, s).href;
@@ -33,6 +33,7 @@ export const GET: APIRoute = ({ site: s }) => {
     `- [Online MBA fees in India compared](${abs('/in/online-mba-fees/')}): every UGC-entitled online MBA, India fees side by side.`,
     `- [Government vs private online MBA fees](${abs('/in/online-mba-government-vs-private/')}): state government university online MBAs compared with large private online universities, with sources.`,
     `- [Best affordable online MBA in India](${abs('/in/best-affordable-online-mba/')}): ranked low-cost UGC-entitled online MBAs with NAAC grades, fees, and picks by goal and budget.`,
+    ...Object.keys(feePageDegrees).map((d) => `- [Online ${d} fees in India compared](${abs(`/in/online-${d.toLowerCase()}-fees/`)}): every UGC-entitled online ${d} listed, India fees side by side.`),
     ...govVsPrivateDegrees.filter((d) => d !== 'MBA').map((d) => `- [Government vs private online ${d} fees](${abs(`/in/online-${d.toLowerCase()}-government-vs-private/`)}): state government university online ${d}s compared with large private online universities, with sources.`),
     ...bestAffordableDegrees.filter((d) => d !== 'MBA').map((d) => `- [Best affordable online ${d} in India](${abs(`/in/best-affordable-online-${d.toLowerCase()}/`)}): ranked low-cost UGC-entitled online ${d}s with NAAC grades and fees.`),
     `- [Online MBA for working professionals](${abs('/articles/online-mba-for-working-professionals/')}): how to choose a UGC-entitled online MBA while keeping your job.`,
