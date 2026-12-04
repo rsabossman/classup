@@ -37,6 +37,7 @@ export const GET: APIRoute = ({ site: s }) => {
     ...govVsPrivateDegrees.filter((d) => d !== 'MBA').map((d) => `- [Government vs private online ${d} fees](${abs(`/in/online-${d.toLowerCase()}-government-vs-private/`)}): state government university online ${d}s compared with large private online universities, with sources.`),
     ...bestAffordableDegrees.filter((d) => d !== 'MBA').map((d) => `- [Best affordable online ${d} in India](${abs(`/in/best-affordable-online-${d.toLowerCase()}/`)}): ranked low-cost UGC-entitled online ${d}s with NAAC grades and fees.`),
     `- [Online MBA for working professionals](${abs('/articles/online-mba-for-working-professionals/')}): how to choose a UGC-entitled online MBA while keeping your job.`,
+    `- [Online MBA vs distance MBA](${abs('/articles/online-mba-vs-distance-mba/')}): how the UGC's 2020 rules separate online and distance (ODL) MBAs, territorial jurisdiction, learners abroad, and what to check.`,
     `- [Is an Indian online MBA valid in the UAE?](${abs('/articles/indian-online-mba-valid-in-uae/')}): UAE recognition rules for online degrees (2023 MoE, 2025 MoHESR Resolution 34) and Gulf fees.`,
     '',
     '## Contact',
