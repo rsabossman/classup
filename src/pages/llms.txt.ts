@@ -38,6 +38,7 @@ export const GET: APIRoute = ({ site: s }) => {
     ...bestAffordableDegrees.filter((d) => d !== 'MBA').map((d) => `- [Best affordable online ${d} in India](${abs(`/in/best-affordable-online-${d.toLowerCase()}/`)}): ranked low-cost UGC-entitled online ${d}s with NAAC grades and fees.`),
     `- [Online MBA for working professionals](${abs('/articles/online-mba-for-working-professionals/')}): how to choose a UGC-entitled online MBA while keeping your job.`,
     `- [Online MBA vs distance MBA](${abs('/articles/online-mba-vs-distance-mba/')}): how the UGC's 2020 rules separate online and distance (ODL) MBAs, territorial jurisdiction, learners abroad, and what to check.`,
+    `- [Online MBA for Indians in Saudi Arabia](${abs('/articles/online-mba-for-indians-in-saudi-arabia/')}): NRI and Gulf fees, online study and exams from the Kingdom, and confirming equivalency with the Saudi Ministry of Education.`,
     `- [Is an Indian online MBA valid in the UAE?](${abs('/articles/indian-online-mba-valid-in-uae/')}): UAE recognition rules for online degrees (2023 MoE, 2025 MoHESR Resolution 34) and Gulf fees.`,
     '',
     '## Contact',
