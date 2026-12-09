@@ -9,4 +9,4 @@ export const govVsPrivateDegrees = ['MBA', 'MCA', 'BCA', 'BBA', 'BCom', 'MCom', 
 );
 export const bestAffordableDegrees = ['MBA', 'MCA', 'BCA', 'BBA', 'BCom'].filter((d) => new Set(priced(d).map((p) => p.university)).size >= 2);
 // Fees pages from the content calendar (/in/online-x-fees/), with the date each was published. MBA has its own page.
-export const feePageDegrees: Record<string, string> = { MCA: '2026-12-02' };
+export const feePageDegrees: Record<string, string> = { MCA: '2026-12-02', BCA: '2026-12-09' };
