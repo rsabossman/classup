@@ -5,6 +5,8 @@ Every PR adds an entry under **Unreleased** (see CLAUDE.md). A merge to `main` d
 
 ## Unreleased
 
+- **New guide: VTU vs University of Mysore online MBA** (`/articles/vtu-vs-university-of-mysore-online-mba/`, content calendar 11 Dec). Side-by-side table from the catalog (type, NAAC, NIRF, India fees, specialisations, eligibility, exams), cost comparison by specialisation type, picks by goal, links to the program pages and MBA fee and comparison pages, FAQs with FAQ schema. Listed in llms.txt. No change to tracking or `/go/` pages.
+
 - **New page: online BCA fees in India compared** (`/in/online-bca-fees/`, content calendar 9 Dec). Same dynamic route as the MCA fees page: every UGC-entitled online BCA in the catalog with India fee, per-year fee, NAAC grade and university type, the cheapest option, private fee range linked to the government vs private page, eligibility by university, FAQs and Article + FAQPage + breadcrumb schema. Enabled by adding BCA to `feePageDegrees`; linked from the India BCA hub and llms.txt. No change to tracking or `/go/` pages.
 
 - **New guide: online MBA for Indians in Saudi Arabia** (`/articles/online-mba-for-indians-in-saudi-arabia/`, content calendar 7 Dec, published 8 Dec). NRI and Gulf full-program MBA fees and NAAC grades from the catalog, how classes and exams work from the Kingdom, validity in India, and FAQs with FAQ schema. Saudi recognition of online degrees could not be confirmed from an official source, so the guide makes no claim either way and tells readers to confirm equivalency with the Saudi Ministry of Education and their employer before enrolling (RSA chose this cautious version, 8 Dec 2026). Listed in llms.txt. No change to tracking or `/go/` pages.
