@@ -1,0 +1,90 @@
+---
+// Specialisation hub (content calendar, 18 Dec 2026): every UGC-entitled online MBA in the catalog where you can study HR.
+// Figures come only from src/data/catalog.json; programs without a published fee say "Ask an advisor".
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { byDegree, uni, inr } from '../../data/catalog';
+import { url } from '../../data/site';
+import { faqLd, crumbLd } from '../../lib';
+import { imgForDegree } from '../../data/images';
+const asOf = '18 December 2026';
+const asOfIso = '2026-12-18';
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const isHr = (s: string) => /\bHR\b|Human Resource/i.test(s);
+const list = byDegree('MBA').filter((p) => isHr(p.name) || p.specializations.some(isHr));
+type P = (typeof list)[number];
+// "Dedicated" = an MBA whose only specialisation is HR; otherwise HR is one choice among several.
+const dedicated = (p: P) => isHr(p.name) && !/dual/i.test(p.name);
+const dual = (p: P) => /dual/i.test(p.name);
+const how = (p: P) => (dedicated(p) ? 'HR is the only specialisation' : dual(p) ? 'HR plus a second specialisation' : 'HR is one of the specialisations you choose from');
+const naac = (p: P) => uni(p).approvals.find((a) => a.startsWith('NAAC'))?.replace('NAAC ', '') ?? '—';
+const revising = (p: P) => Boolean(uni(p).fee_note);
+const priced = list.filter((p) => p.fee_inr).sort((a, b) => a.fee_inr! - b.fee_inr! || a.university.localeCompare(b.university));
+const unpriced = list.filter((p) => !p.fee_inr);
+const cheapest = priced[0];
+const cheapestDedicated = priced.find(dedicated);
+const unis = [...new Set(list.map((p) => uni(p).name))];
+const stateCount = new Set(list.filter((p) => uni(p).type === 'state').map((p) => p.university)).size;
+const range = priced.length ? `${inr(priced[0].fee_inr!)} to ${inr(priced[priced.length - 1].fee_inr!)}` : '';
+const answer = cheapest
+  ? `You can study HR in ${list.length} UGC-entitled online MBAs from ${unis.length} universities in our list, with published fees from ${range} for the full two years. The lowest is ${uni(cheapest).name}'s ${cheapest.name} at ${inr(cheapest.fee_inr!)}, where HR is one of your two specialisations${revising(cheapest) ? ' (the university says its fees are under revision)' : ''}.${cheapestDedicated ? ` The lowest-priced MBA with HR as its only specialisation is ${uni(cheapestDedicated).name}'s ${cheapestDedicated.name} at ${inr(cheapestDedicated.fee_inr!)}.` : ''}`
+  : 'No university in our list has published a fee for an online MBA in HR yet. Ask an advisor for current fees.';
+const faqs = [
+  { q: 'How much does an online MBA in HR cost in India?', a: priced.length ? `Published total fees for the UGC-entitled online MBAs with an HR specialisation listed here range from ${range} for the full two years, for Indian students, as of ${asOf}.` : 'Fees are not yet published; ask an advisor.' },
+  ...(cheapest ? [{ q: 'Which is the cheapest online MBA in HR?', a: `${uni(cheapest).name}'s ${cheapest.name}, at ${inr(cheapest.fee_inr!)} in total, where HR is one of two specialisations.${revising(cheapest) ? ' The university says its fees are under revision, so confirm before paying.' : ''}${cheapestDedicated ? ` For an MBA with HR as the only specialisation, the lowest published fee is ${inr(cheapestDedicated.fee_inr!)} at ${uni(cheapestDedicated).name}.` : ''}` }] : []),
+  { q: 'Is a dual-specialisation MBA with HR as good as an MBA in HR?', a: 'Both are full MBAs from the same university and are equally valid. A dedicated MBA in HR focuses its specialisation subjects on HR. A dual specialisation splits them between HR and a second area such as marketing or finance, which suits you if you are not yet sure you want to stay in HR.' },
+  { q: 'Who can apply for an online MBA in HR?', a: 'A graduate in any discipline from a recognised university. Guru Nanak Dev University asks for 50% marks (45% for SC/ST). Work experience is not required by the universities listed here.' },
+  { q: 'Is an online MBA in HR valid for jobs?', a: 'An online MBA from a university entitled by the UGC to run online programs is treated as equivalent to its on-campus MBA. Check the university on the UGC-DEB website before you enrol, and confirm any specific employer rules.' },
+];
+const articleLd = { '@context': 'https://schema.org', '@type': 'Article', headline: 'Online MBA in HR: universities and fees in India', datePublished: asOfIso, dateModified: asOfIso, url: self, author: { '@type': 'Organization', name: 'ClassUp Advisors' }, publisher: { '@type': 'Organization', name: 'ClassUp' } };
+const sources = [...new Set(priced.map((p) => p.fee_source).filter(Boolean))];
+---
+<Base title="Online MBA in HR: Universities and Fees in India" description={`Online MBA in HR from ${unis.length} UGC-entitled universities compared: full-program fees from ${range}, dedicated vs dual specialisation, eligibility and exams.`} region="in" image={imgForDegree('MBA')} jsonld={[articleLd, faqLd(faqs), crumbLd([['Online MBA', new URL(url('/in/online-mba/'), Astro.site).href], ['MBA in HR', self]])]}>
+  <div class="wrap crumbs"><a href={url('/in/online-mba/')}>Online MBA</a> › MBA in HR</div>
+  <section><div class="wrap layout-2">
+    <div class="prose">
+      <h1 style="margin-top:0">Online MBA in HR: universities and fees in India</h1>
+      <p class="answer"><strong>In short:</strong> {answer}</p>
+      <p class="small muted">Fees for Indian students, full-payment totals, as of {asOf}. ClassUp is an independent counselling service, not a university; fees are paid to the university.</p>
+
+      <h2>Which universities offer an online MBA in HR?</h2>
+      <table class="facts">
+        <tr><th>University</th><th>Program</th><th>How HR is offered</th><th>NAAC</th><th>Total fee (₹)</th></tr>
+        {[...priced, ...unpriced].map((p) => <tr>
+          <td><a href={url(`/in/universities/${p.university}/`)}>{uni(p).name}</a>{uni(p).type_label && <><br /><span class="small muted">{uni(p).type_label}</span></>}</td>
+          <td><a href={url(`/in/programs/${p.id}/`)}>{p.name}</a></td>
+          <td>{how(p)}</td>
+          <td>{naac(p)}</td>
+          <td>{p.fee_inr ? inr(p.fee_inr) : 'Ask an advisor'}{p.fee_per_year_inr && <><br /><span class="small muted">{inr(p.fee_per_year_inr)} a year</span></>}{p.fee_inr && revising(p) && <><br /><span class="small muted">Fees under revision; confirm before paying.</span></>}</td>
+        </tr>)}
+      </table>
+      {sources.length > 0 && <p class="small muted">Sources: {sources.join('; ')}. Universities can change fees; confirm the current amount before paying.</p>}
+      <p>{stateCount} of these {unis.length} universities are state government universities. See <a href={url('/in/online-mba-government-vs-private/')}>government vs private online MBA fees</a> for how they compare with large private online universities.</p>
+
+      <h2>Dedicated MBA in HR or a dual specialisation?</h2>
+      <ul>
+        <li><strong>HR as the only specialisation</strong> ({list.filter(dedicated).map((p) => uni(p).short).join(', ')}): the specialisation subjects all focus on HR. Pick this if you already work in HR or are sure you want to.</li>
+        <li><strong>HR plus a second specialisation</strong> ({list.filter(dual).map((p) => uni(p).short).join(', ')}): you study HR alongside marketing, finance or another area. It often costs less, and it keeps options open if you might move out of HR.</li>
+        <li><strong>HR chosen from a list</strong> ({list.filter((p) => !dedicated(p) && !dual(p)).map((p) => uni(p).short).join(', ')}): a general online MBA where you pick HR as your specialisation.</li>
+      </ul>
+      <p>Whichever route you pick, you earn a full two-year MBA from a UGC-entitled university, and each route is equally valid. Compare the subjects on each program page before you choose.</p>
+
+      <h2>Who can apply?</h2>
+      <p>A bachelor's degree in any discipline from a recognised university. Guru Nanak Dev University also asks for 50% marks (45% for SC/ST). Work experience is not required. Each program page lists the exact rule.</p>
+
+      <h2>How do classes and exams work?</h2>
+      <p>Classes are recorded lectures plus live online sessions; plan for about 8 to 12 hours a week. Exams are online and remotely proctored at all four universities, so you can keep your job. At VTU and Guru Nanak Dev University, 30% of marks come from internal assessment and 70% from the online end-term exam. Read more in <a href={url('/articles/online-mba-for-working-professionals/')}>online MBA for working professionals</a>.</p>
+
+      <h2>Is the degree valid?</h2>
+      <p>Yes, if the university is entitled by the UGC to run online programs: its online MBA is treated as equivalent to its on-campus MBA. Check the university on the <a href="https://deb.ugc.ac.in/" rel="noopener" target="_blank">UGC-DEB website</a> before you enrol, and see <a href={url('/articles/check-if-online-degree-is-ugc-valid/')}>how to check whether an online degree is UGC-valid</a>.</p>
+
+      <h2>Compare more</h2>
+      <p>See every specialisation on the <a href={url('/in/online-mba/')}>online MBA page</a>, all fees on <a href={url('/in/online-mba-fees/')}>online MBA fees compared</a>, or the <a href={url('/in/best-affordable-online-mba/')}>best affordable online MBAs</a>. Weighing two state universities? Read <a href={url('/articles/vtu-vs-university-of-mysore-online-mba/')}>VTU vs University of Mysore online MBA</a>.</p>
+
+      <h2>FAQs</h2>
+      <Faq faqs={faqs} />
+    </div>
+    <aside><div class="card sticky"><h3>Choosing an MBA in HR?</h3><p class="small muted">An advisor will confirm current fees, eligibility and which specialisation fits your goal.</p><LeadForm region="in" /></div></aside>
+  </div></section>
+</Base>

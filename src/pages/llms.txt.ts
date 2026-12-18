@@ -31,6 +31,7 @@ export const GET: APIRoute = ({ site: s }) => {
     '## Guides',
     `- [All guides](${abs('/articles/')})`,
     `- [Online MBA fees in India compared](${abs('/in/online-mba-fees/')}): every UGC-entitled online MBA, India fees side by side.`,
+    `- [Online MBA in HR](${abs('/in/online-mba-hr/')}): every UGC-entitled online MBA with an HR specialisation, dedicated vs dual, India fees, eligibility and exams.`,
     `- [Government vs private online MBA fees](${abs('/in/online-mba-government-vs-private/')}): state government university online MBAs compared with large private online universities, with sources.`,
     `- [Best affordable online MBA in India](${abs('/in/best-affordable-online-mba/')}): ranked low-cost UGC-entitled online MBAs with NAAC grades, fees, and picks by goal and budget.`,
     ...Object.keys(feePageDegrees).map((d) => `- [Online ${d} fees in India compared](${abs(`/in/online-${d.toLowerCase()}-fees/`)}): every UGC-entitled online ${d} listed, India fees side by side.`),
