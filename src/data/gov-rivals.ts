@@ -1,4 +1,4 @@
-// Other government universities' online programs, for budget and government pages (Sprint 1, 19 Dec 2026).
+// Other government universities' online programs (GJUST removed at RSA's request, 19 Dec 2026), for budget and government pages (Sprint 1, 19 Dec 2026).
 // RSA's rule (19 Dec 2026): a rival is named only on a page where one of our universities wins or sits in the
 // top 3 to 5, and our universities are always listed first. Figures read from each university's own documents;
 // re-check before reusing.
@@ -8,14 +8,10 @@ export type GovRival = {
 };
 export const rivalsAsOf = '19 December 2026';
 const MZU = { name: 'Mizoram University', short: 'Mizoram University', type: 'Central university, Government of India', src: 'https://mzuonline.in/pdf/mzu-brochure.pdf', srcLabel: 'Mizoram University online brochure' };
-const GJU = { name: 'Guru Jambheshwar University of Science and Technology, Hisar', short: 'GJUST Hisar', type: 'State university, Government of Haryana', src: 'https://www.ddegjust.ac.in/Portal/Upload/Online%20Prospectus(CDOE)%20Jan.%202025%20(06.12.25)_07February2025_10-28-41-51.pdf', srcLabel: 'GJUST CDOE online prospectus (January 2025 session)' };
 export const govRivals: GovRival[] = [
   { ...MZU, degree: 'MBA', program: 'Online MBA (finance, marketing, entrepreneurship)', fee: 54050, feeNote: 'Total stated in the brochure; ₹56,690 for logistics & supply chain or big data analytics' },
-  { ...GJU, degree: 'MBA', program: 'Online MBA', fee: 60000, feeNote: 'Sum of four yearly instalments; includes the exam fee; re-appear exams ₹1,200 each' },
-  { ...GJU, degree: 'MCA', program: 'Online MCA', fee: 60000, feeNote: 'Sum of four yearly instalments; includes the exam fee; re-appear exams ₹1,200 each' },
   { ...MZU, degree: 'BBA', program: 'Online BBA', fee: 55860, feeNote: 'Total stated in the brochure' },
   { ...MZU, degree: 'BCom', program: 'Online BCom', fee: 46230, feeNote: 'Total stated in the brochure' },
-  { ...GJU, degree: 'BCom', program: 'Online BCom', fee: 45000, feeNote: 'Sum of six yearly instalments; includes the exam fee' },
 ];
 export const rivalsFor = (degree: string, max: number) => govRivals.filter((r) => r.degree === degree && r.fee <= max).sort((a, b) => a.fee - b.fee);
 
