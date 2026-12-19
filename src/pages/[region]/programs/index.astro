@@ -4,12 +4,12 @@ import Base from '../../../layouts/Base.astro';
 import ProgramCard from '../../../components/ProgramCard.astro';
 import { regionList, regions, type RegionId } from '../../../data/regions';
 import { programs, degrees } from '../../../data/catalog';
-import { site } from '../../../data/site';
+import { site, url } from '../../../data/site';
 export const getStaticPaths = () => regionList.map((r) => ({ params: { region: r.id } }));
 const r = regions[Astro.params.region as RegionId];
 const list = {
   '@context': 'https://schema.org', '@type': 'ItemList', name: 'Online degree programs',
-  itemListElement: programs.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(`programs/${p.id}/`, Astro.url).href, name: p.name })),
+  itemListElement: programs.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: new URL(url(`/${r.id}/programs/${p.id}/`), Astro.site).href, name: p.name })),
 };
 ---
 <Base title={fitTitle(`All ${programs.length} Online Degree Programs (${r.tag}) | ${site.name}`)} description={clipDesc(`Compare ${programs.length} online UG, PG and diploma programs from UGC-entitled Indian universities for ${r.audience}: duration, fees, eligibility and approvals.`)} region={r.id} regionPath="/programs/" jsonld={[list]}>
