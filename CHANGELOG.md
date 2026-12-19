@@ -5,6 +5,8 @@ Every PR adds an entry under **Unreleased** (see CLAUDE.md). A merge to `main` d
 
 ## Unreleased
 
+- **Fix broken program links in structured data** (`/<region>/programs/`). The ItemList schema on each region's programs index resolved program URLs relative to the page, producing `/<region>/programs/programs/<id>/`, which Google crawled as 130 404s in Search Console. Program URLs are now absolute (`/<region>/programs/<id>/`). No visible change; no change to tracking or `/go/` pages.
+
 - **New page: online MBA in HR** (`/in/online-mba-hr/`, content calendar 18 Dec). Astro page that reads the catalog: every UGC-entitled online MBA where HR can be studied (dedicated HR, dual specialisation or general MBA with HR), with university type, NAAC, India full-program fee (₹68,625 to ₹98,625), dedicated vs dual guidance, eligibility, exams, validity, FAQs and Article + FAQPage + breadcrumb schema. Linked from the India MBA hub and llms.txt. No change to tracking or `/go/` pages.
 
 - **New page: online BCom fees in India compared** (`/in/online-bcom-fees/`, content calendar 16 Dec). Same dynamic route as the MCA and BCA fees pages: both UGC-entitled online BComs in the catalog (University of Mysore ₹34,875, Guru Nanak Dev University ₹52,600) with NAAC grade and university type, the cheapest option, private fee range linked to the government vs private page, eligibility by university, FAQs and Article + FAQPage + breadcrumb schema. Enabled by adding BCom to `feePageDegrees`; the India BCom hub and llms.txt link to it. No change to tracking or `/go/` pages.
