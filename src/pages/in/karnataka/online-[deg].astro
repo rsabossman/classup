@@ -1,0 +1,64 @@
+---
+// Online <degree> in Karnataka (Sprint 1, 19 Dec 2026): University of Mysore and VTU programs from catalog.json, with
+// picks by need. Private online universities based in Karnataka (JAIN Online, Bengaluru) appear only as a fee comparison.
+import Base from '../../../layouts/Base.astro';
+import Faq from '../../../components/Faq.astro';
+import LeadForm from '../../../components/LeadForm.astro';
+import { byDegree, uni, inr, degreeInfo, type Program } from '../../../data/catalog';
+import { url } from '../../../data/site';
+import { faqLd, crumbLd } from '../../../lib';
+import { strengths, naacOf, specialisedRe } from '../../../data/our-strengths';
+import { karnatakaUnis, karnatakaDegrees } from '../../../data/karnataka';
+import { privateByDegree, privateAsOf } from '../../../data/private-online';
+export function getStaticPaths() {
+  return karnatakaDegrees.map((d) => ({ params: { deg: d.toLowerCase() }, props: { d } }));
+}
+const { d } = Astro.props as { d: string };
+const asOf = '19 December 2026';
+const asOfIso = '2026-12-19';
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const list = byDegree(d).filter((p) => karnatakaUnis.includes(p.university) && p.fee_inr).sort((a, b) => a.fee_inr! - b.fee_inr!);
+const years = list.find((p) => p.duration_years)?.duration_years ?? (d.startsWith('M') ? 2 : 3);
+const unis = [...new Set(list.map((p) => p.university))];
+const name = (p: Program) => p.name.replace(/^Online /, '');
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const jain = (privateByDegree[d] ?? []).find((x) => x.name.startsWith('JAIN'));
+const cheapest = list[0];
+const specialised = list.filter((p) => specialisedRe.test(p.name));
+const answer = `${unis.length > 1 ? 'Two Karnataka state government universities offer' : `${uni(cheapest).name}, a Karnataka state government university, offers`} UGC-entitled online ${d}s: ${andList(unis.map((id) => { const ps = list.filter((p) => p.university === id); return `${uni(ps[0]).name} (${ps.length > 1 ? `${ps.length} programs, ${ps[0].fee_inr === ps[ps.length - 1].fee_inr ? `${inr(ps[0].fee_inr!)} each` : `${inr(ps[0].fee_inr!)} to ${inr(ps[ps.length - 1].fee_inr!)}`}` : inr(ps[0].fee_inr!)})`; }))}, full-program fees for Indian students as of ${asOf}. The lowest is ${uni(cheapest).name}'s ${name(cheapest)} at ${inr(cheapest.fee_inr!)}.${specialised.length ? ` For data, analytics, AI or digital careers, choose ${andList(specialised.map((p) => `${uni(p).short}'s ${name(p)}`))}.` : ''}${jain ? ` Private online universities based in Karnataka, such as JAIN Online in Bengaluru, publish ${inr(jain.fee)} or more.` : ''}`;
+const faqs = [
+  { q: `Which universities offer an online ${d} in Karnataka?`, a: answer },
+  { q: `What is the cheapest online ${d} in Karnataka?`, a: `${uni(cheapest).name}'s ${name(cheapest)} at ${inr(cheapest.fee_inr!)} for the full ${years} years${cheapest.fee_per_year_inr ? ` (${inr(cheapest.fee_per_year_inr)} a year)` : ''}, as of ${asOf}.${uni(cheapest).fee_note ? ' The university says a fee revision is in process, so confirm before paying.' : ''}` },
+  { q: `Can I study a Karnataka university's online ${d} from another state?`, a: 'Yes. Classes and proctored exams are online, so you can study from anywhere in India. Check the program’s eligibility before applying.' },
+  { q: `Is an online ${d} from a Karnataka state university valid?`, a: `Yes. Both universities are entitled by the UGC to offer online programs, so the online ${d} is equivalent to the same university's campus degree.` },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: `Online ${d} in Karnataka (2026)`, datePublished: asOfIso, dateModified: asOfIso, url: self, author: { '@type': 'Organization', name: 'ClassUp Advisors' }, publisher: { '@type': 'Organization', name: 'ClassUp' } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: `Online ${d} programs from Karnataka universities`, itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${uni(p).name} ${p.name}`, url: abs(`/in/programs/${p.id}/`) })) },
+  faqLd(faqs),
+  crumbLd([['Karnataka', abs('/in/karnataka/')], [`Online ${d}`, self]]),
+];
+---
+<Base title={`Online ${d} in Karnataka: Universities and Fees (2026)`} description={`UGC-entitled online ${d}s from Karnataka state government universities, Mysore and VTU, with fees from ${inr(cheapest.fee_inr!)} and picks by need (${asOf}).`} region="in" jsonld={ld}>
+  <div class="wrap crumbs"><a href={url('/in/karnataka/')}>Karnataka</a> › Online {d}</div>
+  <section><div class="wrap layout-2">
+    <div class="prose">
+      <h1 style="margin-top:0">Online {d} in Karnataka (2026)</h1>
+      <p class="answer"><strong>In short:</strong> {answer}</p>
+      <p class="small muted">{degreeInfo[d].full} ({years} years). ClassUp is an independent counselling service, not a university; fees are paid to the university.</p>
+      <h2>Online {d} programs from Karnataka universities</h2>
+      <table class="facts">
+        <tr><th>Program</th><th>University</th><th>NAAC</th><th>Total fee</th></tr>
+        {list.map((p) => <tr><td><a href={url(`/in/programs/${p.id}/`)}>{name(p)}</a></td><td>{uni(p).name}</td><td>{naacOf(p)}</td><td>{inr(p.fee_inr!)}{p.fee_per_year_inr && <><br /><span class="small muted">{inr(p.fee_per_year_inr)} a year</span></>}{uni(p).fee_note && <><br /><span class="small muted">Fee revision in process</span></>}</td></tr>)}
+      </table>
+      <ul>{unis.map((id) => <li><strong>{uni(list.find((p) => p.university === id)!).short}:</strong> {strengths.of(id).line}</li>)}</ul>
+      {jain && <p><strong>Compared with private universities in Karnataka:</strong> JAIN Online (Bengaluru) publishes {jain.feeMax ? `${inr(jain.fee)} to ${inr(jain.feeMax)}` : inr(jain.fee)} for its online {d} (<a href={jain.src} rel="noopener" target="_blank">source</a>, read {privateAsOf}). A Karnataka state university saves you {inr(jain.fee - cheapest.fee_inr!)} or more.</p>}
+      <p><a href="#counselling">Check your eligibility</a> or ask Ria in the chat. ClassUp helps you choose and apply for free.</p>
+      <p>See also: <a href={url('/in/karnataka/')}>all online universities in Karnataka</a> · <a href={url(`/in/online-${d.toLowerCase()}/`)}>every online {d} in India</a></p>
+      <h2>FAQs</h2>
+      <Faq faqs={faqs} />
+    </div>
+    <aside><div class="card sticky" id="counselling"><h3>Check your eligibility</h3><p class="small muted">An advisor will confirm eligibility and the current fee.</p><LeadForm region="in" /></div></aside>
+  </div></section>
+</Base>

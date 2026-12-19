@@ -5,6 +5,15 @@ Every PR adds an entry under **Unreleased** (see CLAUDE.md). A merge to `main` d
 
 ## Unreleased
 
+- **Sprint 1 of the affordability plan: 10 new pages** (RSA, 19 Dec 2026; plan in the "ClassUp next phase" doc). All read fees from `catalog.json`; our universities are always listed first, with "best for" picks and eligibility/Ria calls to action for our universities only.
+  - Budget pages from one template (`src/pages/in/online-[deg]-under-[amt].astro`, config `src/data/budget-pages.ts`): `/in/online-bca-under-50000/`, `/in/online-mca-under-70000/`, `/in/online-mba-under-75000/` (with an under-₹1-lakh section). Each has an answer-first verdict, a "which one is best for you" table, programs just above budget, and Article + ItemList + FAQPage + breadcrumb schema.
+  - Other government universities appear only after ours and only on pages where ours rank in the top places (RSA's rule): Mizoram University (GJUST Hisar left out at RSA's request), with fees and links to their own documents (`src/data/gov-rivals.ts`). IGNOU is described factually as an open university whose lowest fees are distance (ODL) programs, with its prospectus linked.
+  - `/in/government-online-universities/`: our state government universities, NAAC grades, fees, lowest-fee program per degree, other government universities, how to check UGC entitlement.
+  - `/in/karnataka/` and `/in/karnataka/online-{mba,mca,bca,bba}/`: University of Mysore and VTU programs, picks, and JAIN Online (Bengaluru) as the private fee comparison.
+  - Guide `/articles/online-degrees-with-exams-from-home/`: how proctored online exams work at each of our universities, with FAQ schema.
+  - Linked from the India home ("Find a degree by budget"), the India BCA/MCA/MBA hubs and llms.txt. One-line university strengths live in `src/data/our-strengths.ts`.
+  - No change to lead posting, tracking or `/go/` pages.
+
 - **Fix broken program links in structured data** (`/<region>/programs/`). The ItemList schema on each region's programs index resolved program URLs relative to the page, producing `/<region>/programs/programs/<id>/`, which Google crawled as 130 404s in Search Console. Program URLs are now absolute (`/<region>/programs/<id>/`). No visible change; no change to tracking or `/go/` pages.
 
 - **New page: online MBA in HR** (`/in/online-mba-hr/`, content calendar 18 Dec). Astro page that reads the catalog: every UGC-entitled online MBA where HR can be studied (dedicated HR, dual specialisation or general MBA with HR), with university type, NAAC, India full-program fee (₹68,625 to ₹98,625), dedicated vs dual guidance, eligibility, exams, validity, FAQs and Article + FAQPage + breadcrumb schema. Linked from the India MBA hub and llms.txt. No change to tracking or `/go/` pages.

@@ -1,0 +1,93 @@
+---
+// Government universities offering online degrees in India (Sprint 1, 19 Dec 2026). Our state universities first,
+// from catalog.json; other government universities after them, from gov-rivals.ts with sources.
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { programs, universities, inr, degreeOrder } from '../../data/catalog';
+import { url } from '../../data/site';
+import { faqLd, crumbLd } from '../../lib';
+import { strengths } from '../../data/our-strengths';
+import { govRivals, rivalsAsOf, ignou } from '../../data/gov-rivals';
+import { budgetPages, budgetPath } from '../../data/budget-pages';
+const asOf = rivalsAsOf;
+const asOfIso = '2026-12-19';
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const main = ['MBA', 'MCA', 'BBA', 'BCA', 'BCom', 'MCom', 'BA', 'MA'];
+const state = Object.values(universities).filter((u) => u.type === 'state');
+const rows = state.map((u) => {
+  const ps = programs.filter((p) => p.university === u.id && main.includes(p.degree));
+  const priced = ps.filter((p) => p.fee_inr).map((p) => p.fee_inr!);
+  const degs = degreeOrder.filter((d) => ps.some((p) => p.degree === d));
+  return { u, degs, min: priced.length ? Math.min(...priced) : 0, max: priced.length ? Math.max(...priced) : 0, naac: u.approvals.find((a) => a.startsWith('NAAC'))?.replace('NAAC ', '') ?? '—' };
+});
+const cheapestBy = main.map((d) => {
+  const ps = programs.filter((p) => p.degree === d && p.fee_inr && universities[p.university].type === 'state').sort((a, b) => a.fee_inr! - b.fee_inr!);
+  return ps[0] ? { d, p: ps[0] } : null;
+}).filter(Boolean) as { d: string; p: (typeof programs)[number] }[];
+const rivalUnis = [...new Map(govRivals.map((r) => [r.name, r])).values()];
+const answer = `Government universities with UGC-entitled online degrees include the University of Mysore and Visvesvaraya Technological University (VTU) in Karnataka and Guru Nanak Dev University (GNDU) in Punjab. Between them they offer online MBA, MCA, BBA, BCA, BCom, MCom, BA and MA programs, with full-program fees from ${inr(Math.min(...rows.map((r) => r.min).filter(Boolean)))} for Indian students, as of ${asOf}. All three are state universities that also teach on campus, so their online degrees carry the same university name as their campus degrees.`;
+const faqs = [
+  { q: 'Which government universities offer online degrees in India?', a: answer },
+  { q: 'Which government university has the cheapest online MBA?', a: `In our list, the University of Mysore's dual-specialisation online MBA at ₹68,625 and VTU's online MBAs at ₹70,000 (fee includes exams). See the online MBA under ₹75,000 page for every option.` },
+  { q: 'Are online degrees from government universities valid for government jobs?', a: 'The UGC treats an online degree from a university entitled to offer online programs as equivalent to that university’s regular degree. Check each recruitment notice for the exact qualification it asks for.' },
+  { q: 'Is IGNOU a government university?', a: `Yes. ${ignou.type}. The University of Mysore, VTU and GNDU are state universities that run campus degrees as well as online ones.` },
+  { q: 'Is Assam Don Bosco University a government university?', a: 'No. Assam Don Bosco University is a private university in Guwahati. It is UGC-entitled for online degrees and holds NAAC A.' },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: 'Government universities offering online degrees in India (2026)', datePublished: asOfIso, dateModified: asOfIso, url: self, author: { '@type': 'Organization', name: 'ClassUp Advisors' }, publisher: { '@type': 'Organization', name: 'ClassUp' } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Government universities offering online degrees in India', itemListElement: state.map((u, i) => ({ '@type': 'ListItem', position: i + 1, name: u.name, url: abs(`/in/universities/${u.id}/`) })) },
+  faqLd(faqs),
+  crumbLd([['India', abs('/in/')], ['Government online universities', self]]),
+];
+---
+<Base title="Government Universities Offering Online Degrees in India" description={`State government universities with UGC-entitled online MBA, MCA, BBA, BCA and BCom degrees, their NAAC grades and full-program fees (${asOf}).`} region="in" jsonld={ld}>
+  <div class="wrap crumbs"><a href={url('/in/')}>India</a> › Government online universities</div>
+  <section><div class="wrap layout-2">
+    <div class="prose">
+      <h1 style="margin-top:0">Government universities offering online degrees in India (2026)</h1>
+      <p class="answer"><strong>In short:</strong> {answer}</p>
+      <p class="small muted">ClassUp is an independent counselling service, not a university; fees are paid to the university.</p>
+
+      <h2>State government universities with online degrees</h2>
+      <table class="facts">
+        <tr><th>University</th><th>Type</th><th>NAAC</th><th>Online degrees</th><th>Total fee (₹)</th></tr>
+        {rows.map((r) => <tr>
+          <td><a href={url(`/in/universities/${r.u.id}/`)}>{r.u.name}</a><br /><span class="small muted">{r.u.city}, est. {r.u.est}</span></td>
+          <td class="small">{r.u.type_label}</td>
+          <td>{r.naac}</td>
+          <td class="small">{r.degs.join(', ')}</td>
+          <td>{r.min ? `${inr(r.min)} to ${inr(r.max)}` : 'Ask an advisor'}</td>
+        </tr>)}
+      </table>
+      <ul>{rows.map((r) => <li><strong>{r.u.short}:</strong> {strengths.of(r.u.id).line}</li>)}</ul>
+      <p><a href="#counselling">Check your eligibility</a> for any of these universities, or ask Ria in the chat. ClassUp helps you choose and apply for free.</p>
+
+      <h2>Lowest-fee government online degree, by program</h2>
+      <table class="facts">
+        <tr><th>Degree</th><th>Program</th><th>Total fee</th></tr>
+        {cheapestBy.map(({ d, p }) => <tr><td><a href={url(`/in/online-${d.toLowerCase()}/`)}>Online {d}</a></td><td><a href={url(`/in/programs/${p.id}/`)}>{universities[p.university].short} {p.name.replace(/^Online /, '')}</a></td><td>{inr(p.fee_inr!)}</td></tr>)}
+      </table>
+      <p>By budget: {budgetPages.map((b, i) => <>{i > 0 && ' · '}<a href={url(budgetPath(b))}>online {b.degree} under {b.label}</a></>)}</p>
+
+      <h2>Other government universities with online programs</h2>
+      <ul>
+        {rivalUnis.map((r) => <li><strong>{r.name}</strong> ({r.type}): online {govRivals.filter((x) => x.name === r.name).map((x) => `${x.degree} ${inr(x.fee)}`).join(', ')} (<a href={r.src} rel="noopener" target="_blank">{r.srcLabel}</a>).</li>)}
+        <li><strong>IGNOU</strong>: {ignou.type}. Its lowest fees are for distance (ODL) programs. See <a href={url('/articles/online-mba-vs-distance-mba/')}>online vs distance degrees</a>.</li>
+      </ul>
+      <p class="small muted">Fees read from each university’s own documents on {asOf}. Assam Don Bosco University, also in our list, is a private university.</p>
+
+      <h2>How to check a government university’s online degree</h2>
+      <ol>
+        <li>Find the university on the <a href="https://deb.ugc.ac.in/" rel="noopener" target="_blank">UGC-DEB website</a> under online programs for the current year.</li>
+        <li>Check the program you want is listed, not only the university.</li>
+        <li>Add up the full fee, including exam and registration charges.</li>
+      </ol>
+
+      <h2>FAQs</h2>
+      <Faq faqs={faqs} />
+    </div>
+    <aside><div class="card sticky" id="counselling"><h3>Check your eligibility</h3><p class="small muted">An advisor will match your background and budget to a government university program.</p><LeadForm region="in" /></div></aside>
+  </div></section>
+</Base>

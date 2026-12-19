@@ -10,6 +10,7 @@ import Faq from '../../components/Faq.astro';
 import { faqLd } from '../../lib';
 import Pic from '../../components/Pic.astro';
 import { imgForDegree } from '../../data/images';
+import { budgetPages, budgetPath } from '../../data/budget-pages';
 import { govVsPrivateDegrees, bestAffordableDegrees, feePageDegrees } from '../../data/compare-pages';
 export const getStaticPaths = () => regionList.flatMap((r) => degrees.map((d) => ({ params: { region: r.id, degree: d.toLowerCase() }, props: { d } })));
 const { d } = Astro.props as { d: string };
@@ -34,6 +35,7 @@ const faqs = [
       <Pic img={imgForDegree(d)} class="art-img wide" sizes="(min-width: 900px) 700px, 100vw" priority />
       <p class="answer"><strong>In short:</strong> {answer}</p>
       <p>{info.blurb}</p>
+      {r.id === 'in' && budgetPages.filter((b) => b.degree === d).map((b) => <p><a href={url(budgetPath(b))}>Online {d} under {b.label} →</a> · <a href={url('/in/government-online-universities/')}>Government universities with online degrees →</a></p>)}
       {r.id === 'in' && d === 'MBA' && <p><a href={url('/in/online-mba-fees/')}>Online MBA fees in India compared →</a> · <a href={url('/in/online-mba-government-vs-private/')}>Government vs private online MBA: what you save →</a> · <a href={url('/in/best-affordable-online-mba/')}>Best affordable online MBA in India →</a> · <a href={url('/in/online-mba-hr/')}>Online MBA in HR →</a></p>}
       {r.id === 'in' && d !== 'MBA' && (govVsPrivateDegrees.includes(d) || bestAffordableDegrees.includes(d)) && <p>{feePageDegrees[d] && <><a href={url(`/in/online-${d.toLowerCase()}-fees/`)}>Online {d} fees in India compared →</a> · </>}{govVsPrivateDegrees.includes(d) && <a href={url(`/in/online-${d.toLowerCase()}-government-vs-private/`)}>Government vs private online {d}: what you save →</a>}{govVsPrivateDegrees.includes(d) && bestAffordableDegrees.includes(d) && ' · '}{bestAffordableDegrees.includes(d) && <a href={url(`/in/best-affordable-online-${d.toLowerCase()}/`)}>Best affordable online {d} in India →</a>}</p>}
       <table class="facts">

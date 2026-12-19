@@ -1,0 +1,148 @@
+---
+// "Online X under ₹N in India" (Sprint 1, 19 Dec 2026). Our universities' programs under the budget come first,
+// with "best for" picks; other government universities under the same budget follow (RSA's rule: name a rival
+// only where one of ours wins or sits in the top 3 to 5). Our figures come from catalog.json; rivals' from
+// gov-rivals.ts with their sources.
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import LeadForm from '../../components/LeadForm.astro';
+import { byDegree, uni, inr, degreeInfo, type Program } from '../../data/catalog';
+import { url } from '../../data/site';
+import { faqLd, crumbLd } from '../../lib';
+import { imgForDegree } from '../../data/images';
+import { budgetPages, type BudgetPage } from '../../data/budget-pages';
+import { rivalsFor, rivalsAsOf, ignou } from '../../data/gov-rivals';
+import { strengths, naacOf, specialisedRe } from '../../data/our-strengths';
+export function getStaticPaths() {
+  return budgetPages.map((b) => ({ params: { deg: b.degree.toLowerCase(), amt: String(b.max) }, props: { b } }));
+}
+const { b } = Astro.props as { b: BudgetPage };
+const d = b.degree;
+const asOf = rivalsAsOf;
+const asOfIso = '2026-12-19';
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const hub = `/in/online-${d.toLowerCase()}/`;
+const years = byDegree(d).find((p) => p.duration_years)?.duration_years ?? (d.startsWith('M') ? 2 : 3);
+const priced = byDegree(d).filter((p) => p.fee_inr).sort((a, b2) => a.fee_inr! - b2.fee_inr! || a.university.localeCompare(b2.university));
+const ours = priced.filter((p) => p.fee_inr! <= b.max);
+const nearAll = b.wider ? [] : priced.filter((p) => p.fee_inr! > b.max && p.fee_inr! <= b.max * 1.1);
+const nearMiss = nearAll.filter((p, i) => nearAll.findIndex((q) => q.university === p.university) === i);
+const wider = b.wider ? priced.filter((p) => p.fee_inr! > b.max && p.fee_inr! <= b.wider!.max) : [];
+const widerUnis = [...new Set(wider.map((p) => p.university))].map((id) => wider.filter((p) => p.university === id));
+const rivals = rivalsFor(d, b.max);
+const ig = ignou.odl[d];
+type P = Program;
+const perYear = (p: P) => (p.fee_per_year_inr ? ` (${inr(p.fee_per_year_inr)} a year)` : '');
+const revising = (p: P) => Boolean(uni(p).fee_note);
+// One row per university: its lowest-fee program under budget, plus how many programs it has under budget.
+const unis = [...new Set(ours.map((p) => p.university))].map((id) => ({ id, ps: ours.filter((p) => p.university === id) }));
+const top = unis[0];
+const topP = top?.ps[0];
+const specialised = ours.filter((p) => specialisedRe.test(p.name));
+// "Best for" picks, from our universities only.
+const bestFor: { need: string; p: P; why: string }[] = [];
+if (topP) bestFor.push({ need: 'Lowest total fee', p: topP, why: `${inr(topP.fee_inr!)} for all ${years} years${perYear(topP)}${revising(topP) ? '; the university says a fee revision is in process' : ''}` });
+const inclusive = ours.find((p) => /exam fee/i.test(p.fee_source ?? ''));
+if (inclusive) bestFor.push({ need: 'One fee with nothing added', p: inclusive, why: `${inr(inclusive.fee_inr!)} covers admission, tuition and exam fees` });
+if (specialised[0]) bestFor.push({ need: 'Data, analytics, AI or digital careers', p: specialised[0], why: `${specialised.map((p) => p.name.replace(/^Online /, '')).join(', ')}` });
+const byGrade = [...ours].sort((a, b2) => strengths.gradeRank(naacOf(a)) - strengths.gradeRank(naacOf(b2)));
+if (byGrade[0] && unis.length > 1) bestFor.push({ need: 'Strongest accreditation', p: byGrade[0], why: `NAAC ${naacOf(byGrade[0])}, ${uni(byGrade[0]).type_label}` });
+const flexible = ours.find((p) => /convenience/i.test(uni(p).exams));
+if (flexible) bestFor.push({ need: 'Exams when it suits you', p: flexible, why: uni(flexible).exams });
+const yearly = ours.find((p) => p.fee_per_year_inr);
+if (yearly && yearly !== topP) bestFor.push({ need: 'Paying year by year', p: yearly, why: `${inr(yearly.fee_per_year_inr!)} a year` });
+const progLink = (p: P) => url(`/in/programs/${p.id}/`);
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const specsOf = (id: string) => andList(specialised.filter((p) => p.university === id && p !== topP).map((p) => p.name.replace(/^Online /, '')));
+const second = unis[1]?.ps[0];
+const answer = topP
+  ? [
+      `The best online ${d} under ${b.label} in India is ${uni(topP).name}'s ${topP.name.replace(/^Online /, '')} at ${inr(topP.fee_inr!)} for the full ${years} years${perYear(topP)}, from ${strengths.of(topP.university).short}.`,
+      second ? `${uni(second).name} is the other strong pick at ${inr(second.fee_inr!)}${specsOf(second.university) ? `, with ${specsOf(second.university)}` : ''}.` : (specsOf(topP.university) ? `It also offers ${specsOf(topP.university)}.` : ''),
+      `${second ? 'Both universities are' : 'The university is'} UGC-entitled, so the online degree is equivalent to the campus ${d}. Fees as of ${asOf}.`,
+    ].filter(Boolean).join(' ')
+  : `No online ${d} in our list is under ${b.label}.`;
+const faqs = [
+  ...(topP ? [{ q: `Which is the best online ${d} under ${b.label}?`, a: answer }] : []),
+  ...(topP ? [{ q: `Is there a government university online ${d} under ${b.label}?`, a: `Yes. ${andList(unis.map((u) => `${uni(u.ps[0]).name} (${inr(u.ps[0].fee_inr!)})`))} ${unis.length > 1 ? 'are state government universities' : 'is a state government university'} with UGC-entitled online ${d}s under ${b.label}${rivals.length ? `. ${andList(rivals.map((r) => r.short))} also publish fees under this budget` : ''}.` }] : []),
+  ...(ig && ig.fee <= b.max ? [{ q: `Is IGNOU's ${d} cheaper?`, a: `IGNOU's ${inr(ig.fee)} ${d} is a ${ig.note.split(':')[0]} program from an open university, not an online degree. Its fee is per semester with exam fees per paper on top. If you want an online ${d} with online proctored exams, the programs above are the ones to compare.` }] : []),
+  { q: `Is a low-cost online ${d} valid?`, a: `Yes, if the university is entitled by the UGC to offer online programs. The UGC treats an online degree from an entitled university as equivalent to its regular degree, whatever the fee. Check the university on the UGC-DEB website before you pay.` },
+  ...(nearMiss.length ? [{ q: `What if my budget is a little higher than ${b.label}?`, a: `${andList(nearMiss.map((p) => `${uni(p).name}'s ${p.name.replace(/^Online /, '')} at ${inr(p.fee_inr!)}`))} ${nearMiss.length > 1 ? 'are' : 'is'} just above ${b.label}.` }] : []),
+];
+const title = `Online ${d} Under ${b.label} in India (2026)`;
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: title, datePublished: asOfIso, dateModified: asOfIso, url: self, author: { '@type': 'Organization', name: 'ClassUp Advisors' }, publisher: { '@type': 'Organization', name: 'ClassUp' } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: `Online ${d} under ${b.label} in India`, itemListElement: ours.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: `${uni(p).name} ${p.name}`, url: abs(`/in/programs/${p.id}/`) })) },
+  faqLd(faqs),
+  crumbLd([[`Online ${d}`, abs(hub)], [`Under ${b.label}`, self]]),
+];
+---
+<Base title={title} description={`UGC-entitled online ${d}s under ${b.label} for the full program, from state government universities, with picks by need, total fees and sources (${asOf}).`} region="in" image={imgForDegree(d)} jsonld={ld}>
+  <div class="wrap crumbs"><a href={url(hub)}>Online {d}</a> › Under {b.label}</div>
+  <section><div class="wrap layout-2">
+    <div class="prose">
+      <h1 style="margin-top:0">Online {d} under {b.label} in India (2026)</h1>
+      <p class="answer"><strong>In short:</strong> {answer}</p>
+      <p class="small muted">{degreeInfo[d].full} ({years} years). Fees for Indian students, full program, as of {asOf}. ClassUp is an independent counselling service, not a university; fees are paid to the university.</p>
+
+      {ours.length > 0 && <>
+        <h2>Best online {d}s under {b.label}</h2>
+        <table class="facts">
+          <tr><th>Program</th><th>University</th><th>Type</th><th>NAAC</th><th>Total fee</th></tr>
+          {ours.map((p) => <tr>
+            <td><a href={progLink(p)}>{p.name.replace(/^Online /, '')}</a></td>
+            <td>{uni(p).name}</td>
+            <td class="small">{uni(p).type_label}</td>
+            <td>{naacOf(p)}</td>
+            <td>{inr(p.fee_inr!)}{p.fee_per_year_inr && <><br /><span class="small muted">{inr(p.fee_per_year_inr)} a year</span></>}{revising(p) && <><br /><span class="small muted">Fee revision in process</span></>}</td>
+          </tr>)}
+        </table>
+
+        <h2>Which one is best for you?</h2>
+        <table class="facts">
+          <tr><th>If you want</th><th>Choose</th><th>Why</th></tr>
+          {bestFor.map((x) => <tr><td><strong>{x.need}</strong></td><td><a href={progLink(x.p)}>{uni(x.p).short} {x.p.name.replace(/^Online /, '')}</a></td><td class="small">{x.why}</td></tr>)}
+        </table>
+        <p>Not sure which fits? <a href="#counselling">Check your eligibility</a> with a ClassUp advisor, or ask Ria in the chat. We help you apply to {andList(unis.map((u) => uni(u.ps[0]).short))} for free.</p>
+      </>}
+
+      {nearMiss.length > 0 && <>
+        <h2>Just above {b.label}</h2>
+        <ul>{nearMiss.map((p) => <li><a href={progLink(p)}>{uni(p).name} {p.name.replace(/^Online /, '')}</a>: {inr(p.fee_inr!)}{perYear(p)}. {strengths.of(p.university).line}</li>)}</ul>
+      </>}
+
+      {wider.length > 0 && b.wider && <>
+        <h2>Online {d} under {b.wider.label}</h2>
+        <p>With up to {b.wider.label} you can also choose a single-specialisation MBA or a higher NAAC grade:</p>
+        <table class="facts">
+          <tr><th>University</th><th>Programs</th><th>NAAC</th><th>Total fee</th></tr>
+          {widerUnis.map((ps) => <tr><td><a href={progLink(ps[0])}>{uni(ps[0]).name}</a><br /><span class="small muted">{uni(ps[0]).type_label}</span></td><td class="small">{ps.map((p) => p.name.replace(/^Online /, '')).join(', ')}</td><td>{naacOf(ps[0])}</td><td>{inr(ps[0].fee_inr!)}{ps[ps.length - 1].fee_inr !== ps[0].fee_inr && ` to ${inr(ps[ps.length - 1].fee_inr!)}`}</td></tr>)}
+        </table>
+      </>}
+
+      {(rivals.length > 0 || (ig && ig.fee <= b.max)) && <>
+        <h2>Other government universities under {b.label}</h2>
+        {rivals.length > 0 && <table class="facts">
+          <tr><th>University</th><th>Type</th><th>Total fee</th><th>Fee details</th></tr>
+          {rivals.map((r) => <tr><td>{r.name}</td><td class="small">{r.type}</td><td>{inr(r.fee)}</td><td class="small">{r.feeNote} (<a href={r.src} rel="noopener" target="_blank">{r.srcLabel}</a>)</td></tr>)}
+        </table>}
+        {ig && ig.fee <= b.max && <p><strong>IGNOU:</strong> its {inr(ig.fee)} figure is for a {ig.note} (<a href={ignou.src} rel="noopener" target="_blank">IGNOU Common Prospectus</a>). IGNOU is an {ignou.type.charAt(0).toLowerCase() + ignou.type.slice(1)}. See <a href={url('/articles/online-mba-vs-distance-mba/')}>online vs distance degrees under UGC rules</a> for how the two modes differ.</p>}
+        <p>Fees above are for the universities’ own published programs, read on {asOf}. ClassUp counsels and helps with applications for the universities in the first table.</p>
+      </>}
+
+      <h2>What a low fee should still include</h2>
+      <ul>
+        <li><strong>UGC entitlement for online programs.</strong> Check the university on the <a href="https://deb.ugc.ac.in/" rel="noopener" target="_blank">UGC-DEB website</a>.</li>
+        <li><strong>The total, not the first instalment.</strong> Add registration, exam and re-appear fees. VTU’s fee already includes admission, tuition and exams.</li>
+        <li><strong>Online exams you can take from home.</strong> All the universities in our first table use online proctored exams.</li>
+        <li><strong>Someone to call.</strong> ClassUp advisors and Ria answer by chat, WhatsApp or phone, usually within minutes.</li>
+      </ul>
+      <p>See also: <a href={url(`/in/best-affordable-online-${d.toLowerCase()}/`)}>best affordable online {d}</a> · <a href={url(`/in/online-${d.toLowerCase()}-government-vs-private/`)}>government vs private online {d}</a> · <a href={url('/in/government-online-universities/')}>government universities offering online degrees</a></p>
+
+      <h2>FAQs</h2>
+      <Faq faqs={faqs} />
+    </div>
+    <aside><div class="card sticky" id="counselling"><h3>Check your eligibility</h3><p class="small muted">Tell an advisor your budget and background; they will confirm eligibility and the exact fee.</p><LeadForm region="in" /></div></aside>
+  </div></section>
+</Base>

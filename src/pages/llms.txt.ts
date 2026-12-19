@@ -3,6 +3,8 @@ import { programs, universities, uni, feeFor, degrees, degreeInfo } from '../dat
 import { regionList } from '../data/regions';
 import { site } from '../data/site';
 import { govVsPrivateDegrees, bestAffordableDegrees, feePageDegrees } from '../data/compare-pages';
+import { budgetPages, budgetPath } from '../data/budget-pages';
+import { karnatakaDegrees } from '../data/karnataka';
 
 export const GET: APIRoute = ({ site: s }) => {
   const abs = (p: string) => new URL(`${import.meta.env.BASE_URL.replace(/\/$/, '')}${p}`, s).href;
@@ -37,6 +39,11 @@ export const GET: APIRoute = ({ site: s }) => {
     ...Object.keys(feePageDegrees).map((d) => `- [Online ${d} fees in India compared](${abs(`/in/online-${d.toLowerCase()}-fees/`)}): every UGC-entitled online ${d} listed, India fees side by side.`),
     ...govVsPrivateDegrees.filter((d) => d !== 'MBA').map((d) => `- [Government vs private online ${d} fees](${abs(`/in/online-${d.toLowerCase()}-government-vs-private/`)}): state government university online ${d}s compared with large private online universities, with sources.`),
     ...bestAffordableDegrees.filter((d) => d !== 'MBA').map((d) => `- [Best affordable online ${d} in India](${abs(`/in/best-affordable-online-${d.toLowerCase()}/`)}): ranked low-cost UGC-entitled online ${d}s with NAAC grades and fees.`),
+    ...budgetPages.map((b) => `- [Online ${b.degree} under ${b.label} in India](${abs(budgetPath(b))}): UGC-entitled online ${b.degree}s from state government universities under ${b.label} for the full program, with picks by need.`),
+    `- [Government universities offering online degrees in India](${abs('/in/government-online-universities/')}): state government universities with UGC-entitled online degrees, NAAC grades and fees.`,
+    `- [Online universities in Karnataka](${abs('/in/karnataka/')}): University of Mysore and VTU online degrees and fees.`,
+    ...karnatakaDegrees.map((d) => `- [Online ${d} in Karnataka](${abs(`/in/karnataka/online-${d.toLowerCase()}/`)}): University of Mysore and VTU online ${d}s, fees and picks by need.`),
+    `- [Online degrees with exams from home](${abs('/articles/online-degrees-with-exams-from-home/')}): how proctored online exams work at each university and which is most flexible.`,
     `- [Online MBA for working professionals](${abs('/articles/online-mba-for-working-professionals/')}): how to choose a UGC-entitled online MBA while keeping your job.`,
     `- [Online MBA vs distance MBA](${abs('/articles/online-mba-vs-distance-mba/')}): how the UGC's 2020 rules separate online and distance (ODL) MBAs, territorial jurisdiction, learners abroad, and what to check.`,
     `- [Online MBA for Indians in Saudi Arabia](${abs('/articles/online-mba-for-indians-in-saudi-arabia/')}): NRI and Gulf fees, online study and exams from the Kingdom, and confirming equivalency with the Saudi Ministry of Education.`,
