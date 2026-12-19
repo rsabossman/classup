@@ -33,6 +33,10 @@ const featured = ['MBA', 'MCA', 'BBA', 'BCA'].flatMap((d) => byDegree(d).filter(
     <h2>Browse by degree</h2>
     <div class="grid">{degrees.map((d) => <a class="card media" style="text-decoration:none;color:inherit" href={url(`/${r.id}/online-${d.toLowerCase()}/`)}><Pic img={imgForDegree(d)} alt="" sizes="(min-width: 900px) 360px, 100vw" /><div class="body"><h3>Online {d}</h3><p class="small muted" style="margin:0">{degreeInfo[d].full} · {byDegree(d).length} programs</p></div></a>)}</div>
   </div></section>
+  {r.id === 'in' && <section><div class="wrap">
+    <h2>Find a degree by budget</h2>
+    <p><a href={url('/in/online-bca-under-50000/')}>Online BCA under ₹50,000</a> · <a href={url('/in/online-mca-under-70000/')}>Online MCA under ₹70,000</a> · <a href={url('/in/online-mba-under-75000/')}>Online MBA under ₹75,000</a> · <a href={url('/in/government-online-universities/')}>Government universities with online degrees</a> · <a href={url('/in/karnataka/')}>Online universities in Karnataka</a></p>
+  </div></section>}
   <section><div class="wrap">
     <h2>Universities</h2>
     <div class="grid">{Object.values(universities).map((u) => <a class="card" style="text-decoration:none;color:inherit" href={url(`/${r.id}/universities/${u.id}/`)}><h3>{u.name}</h3><p class="small muted" style="margin:0 0 6px">{u.city} · Est. {u.est}</p>{u.approvals.slice(0, 3).map((a) => <span class="tag">{a}</span>)}</a>)}</div>

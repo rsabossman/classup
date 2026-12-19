@@ -1,0 +1,57 @@
+---
+// Online universities in Karnataka (Sprint 1, 19 Dec 2026): the University of Mysore and VTU from catalog.json,
+// with links to the per-degree Karnataka pages. Private Karnataka online universities appear only as a fee comparison.
+import Base from '../../../layouts/Base.astro';
+import Faq from '../../../components/Faq.astro';
+import LeadForm from '../../../components/LeadForm.astro';
+import { programs, universities, inr, degreeOrder } from '../../../data/catalog';
+import { url } from '../../../data/site';
+import { faqLd, crumbLd } from '../../../lib';
+import { strengths } from '../../../data/our-strengths';
+import { karnatakaUnis, karnatakaDegrees } from '../../../data/karnataka';
+const asOf = '19 December 2026';
+const asOfIso = '2026-12-19';
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const abs = (p: string) => new URL(url(p), Astro.site).href;
+const unis = karnatakaUnis.map((id) => universities[id]);
+const rows = unis.map((u) => {
+  const ps = programs.filter((p) => p.university === u.id && p.fee_inr);
+  return { u, ps, degs: degreeOrder.filter((d) => ps.some((p) => p.degree === d)), min: Math.min(...ps.map((p) => p.fee_inr!)), max: Math.max(...ps.map((p) => p.fee_inr!)), naac: u.approvals.find((a) => a.startsWith('NAAC'))?.replace('NAAC ', '') ?? '—' };
+});
+const andList = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+const answer = `The two Karnataka state government universities offering UGC-entitled online degrees are the University of Mysore (founded 1916, NAAC A) and Visvesvaraya Technological University, VTU (Karnataka's state technological university, NAAC B++). Between them they offer online ${andList([...new Set(rows.flatMap((r) => r.degs))])} programs, with full-program fees from ${inr(Math.min(...rows.map((r) => r.min)))} to ${inr(Math.max(...rows.map((r) => r.max)))} for Indian students, as of ${asOf}. You study and take proctored exams online, from anywhere in India.`;
+const faqs = [
+  { q: 'Which universities in Karnataka offer online degrees?', a: answer },
+  { q: 'Do I need to live in Karnataka to study online with the University of Mysore or VTU?', a: 'No. Classes and proctored exams are online, so students across India can enrol. Check the program’s eligibility before applying.' },
+  { q: 'Which is better for an online degree in Karnataka, Mysore or VTU?', a: 'Choose the University of Mysore for its NAAC A grade, long history and wide choice of MBA specialisations. Choose VTU for technology-focused programs such as the MCA in AI and data science, and for a fee that already includes exams.' },
+];
+const ld = [
+  { '@context': 'https://schema.org', '@type': 'Article', headline: 'Online universities in Karnataka (2026)', datePublished: asOfIso, dateModified: asOfIso, url: self, author: { '@type': 'Organization', name: 'ClassUp Advisors' }, publisher: { '@type': 'Organization', name: 'ClassUp' } },
+  { '@context': 'https://schema.org', '@type': 'ItemList', name: 'Government universities in Karnataka offering online degrees', itemListElement: unis.map((u, i) => ({ '@type': 'ListItem', position: i + 1, name: u.name, url: abs(`/in/universities/${u.id}/`) })) },
+  faqLd(faqs),
+  crumbLd([['India', abs('/in/')], ['Karnataka', self]]),
+];
+---
+<Base title="Online Universities in Karnataka: Degrees and Fees (2026)" description={`UGC-entitled online degrees from Karnataka state government universities, the University of Mysore and VTU: programs, NAAC grades and fees (${asOf}).`} region="in" jsonld={ld}>
+  <div class="wrap crumbs"><a href={url('/in/')}>India</a> › Karnataka</div>
+  <section><div class="wrap layout-2">
+    <div class="prose">
+      <h1 style="margin-top:0">Online universities in Karnataka (2026)</h1>
+      <p class="answer"><strong>In short:</strong> {answer}</p>
+      <p class="small muted">ClassUp is an independent counselling service, not a university; fees are paid to the university.</p>
+      <h2>Karnataka state universities with online degrees</h2>
+      <table class="facts">
+        <tr><th>University</th><th>Type</th><th>NAAC</th><th>Online degrees</th><th>Total fee (₹)</th></tr>
+        {rows.map((r) => <tr><td><a href={url(`/in/universities/${r.u.id}/`)}>{r.u.name}</a><br /><span class="small muted">{r.u.city}, est. {r.u.est}</span></td><td class="small">{r.u.type_label}</td><td>{r.naac}</td><td class="small">{r.degs.join(', ')}</td><td>{inr(r.min)} to {inr(r.max)}</td></tr>)}
+      </table>
+      <ul>{rows.map((r) => <li><strong>{r.u.short}:</strong> {strengths.of(r.u.id).line}</li>)}</ul>
+      <h2>Online degrees in Karnataka by program</h2>
+      <ul>{karnatakaDegrees.map((d) => <li><a href={url(`/in/karnataka/online-${d.toLowerCase()}/`)}>Online {d} in Karnataka</a></li>)}</ul>
+      <p><a href="#counselling">Check your eligibility</a> for the University of Mysore or VTU, or ask Ria in the chat. ClassUp helps you choose and apply for free.</p>
+      <p>See also: <a href={url('/in/government-online-universities/')}>government universities offering online degrees in India</a> · <a href={url('/articles/vtu-vs-university-of-mysore-online-mba/')}>VTU vs University of Mysore online MBA</a></p>
+      <h2>FAQs</h2>
+      <Faq faqs={faqs} />
+    </div>
+    <aside><div class="card sticky" id="counselling"><h3>Check your eligibility</h3><p class="small muted">An advisor will confirm eligibility and the current fee for Mysore or VTU.</p><LeadForm region="in" /></div></aside>
+  </div></section>
+</Base>
